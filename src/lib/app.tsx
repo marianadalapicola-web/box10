@@ -10,6 +10,8 @@ type Ctx = {
   loading: boolean
   refreshProfile: () => Promise<void>
   toast: (msg: string, erro?: boolean) => void
+  recuperando: boolean
+  fimRecuperacao: () => void
 }
 
 const AppCtx = createContext<Ctx>(null as unknown as Ctx)
@@ -19,6 +21,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [recuperando, setRecuperando] = useState(() => /type=recovery/.test(window.location.hash))
   const [msg, setMsg] = useState<{ t: string; e: boolean } | null>(null)
   const timer = useRef<number>()
 
@@ -40,7 +43,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await loadProfile(data.session?.user.id)
       setLoading(false)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((e, s) => {
+      if (e === 'PASSWORD_RECOVERY') setRecuperando(true)
       setSession(s)
       loadProfile(s?.user.id)
     })
@@ -50,7 +54,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshProfile = useCallback(() => loadProfile(session?.user.id), [loadProfile, session])
 
   return (
-    <AppCtx.Provider value={{ session, profile, loading, refreshProfile, toast }}>
+    <AppCtx.Provider value={{ session, profile, loading, refreshProfile, toast, recuperando, fimRecuperacao: () => setRecuperando(false) }}>
       {children}
       {msg && <div className={'toast' + (msg.e ? ' err' : '')} role="status">{msg.t}</div>}
     </AppCtx.Provider>

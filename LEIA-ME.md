@@ -22,22 +22,19 @@ tudo é feito no navegador (Supabase e GitHub) e o GitHub gera o app sozinho, ig
 Isso cria tudo: garagem, fotos, manutenção, combustível, grupos, bolão (com cálculo automático de pontos),
 pelada, XP e as regras para cada pessoa só ver o que é dela e dos grupos dela.
 
-## 3. Login com código de 6 dígitos no e-mail
+## 3. Login com e-mail e senha (sem mexer em e-mails)
 
-O Box 10 não usa senha nem link: a pessoa digita o e-mail e recebe um **código**.
+O Box 10 usa **e-mail e senha**. Para a conta já entrar direto depois do cadastro:
 
-1. **Authentication → Emails (Email Templates)** → **Magic Link** — troque o texto por:
-   ```
-   <h2>Box 10</h2><p>Seu código de acesso é: <b>{{ .Token }}</b></p>
-   ```
-2. Faça o mesmo em **Confirm signup**:
-   ```
-   <h2>Box 10</h2><p>Seu código para confirmar a conta é: <b>{{ .Token }}</b></p>
-   ```
-3. Em **Authentication → Sign In / Providers → Email**, confira se **Email** está ligado.
+1. **Authentication → Sign In / Providers → Email**.
+2. Deixe **Enable Email provider** ligado e **desligue "Confirm email"** → **Save**.
 
-> O Supabase grátis envia poucos e-mails por hora. Para muitos usuários, configure um SMTP próprio
-> em **Authentication → Emails → SMTP Settings** (ex.: Brevo ou Resend, ambos têm plano grátis).
+Pronto: não precisa editar nenhum modelo de e-mail (no plano grátis o Supabase nem deixa).
+
+> "Esqueci minha senha": o Supabase manda um link padrão para o e-mail. O link abre a versão web
+> (passo 5), a pessoa cria a senha nova lá e depois entra no app com ela.
+> Em **Authentication → URL Configuration → Redirect URLs**, adicione
+> `https://marianadalapicola-web.github.io/box10/**` para esse link funcionar.
 
 ## 4. Ligar o app ao banco
 
@@ -84,7 +81,7 @@ Atualizações: basta baixar e instalar o APK novo por cima (os dados ficam no S
 ## Opcional
 
 - **Entrar com Google (só na versão web)**: configure o Google em **Authentication → Providers → Google**
-  e troque `loginGoogle: false` para `true` no `public/config.js`. No APK o login continua por código.
+  e troque `loginGoogle: false` para `true` no `public/config.js`. No APK o login continua por e-mail e senha.
 - **Play Store**: o GitHub já gera o arquivo `.aab` junto com o APK. Para publicar, crie uma chave definitiva
   e coloque em **Settings → Secrets and variables → Actions** (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
   `KEY_ALIAS`, `KEY_PASSWORD`) — mesmo esquema do Missões Florescer.

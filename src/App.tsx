@@ -6,6 +6,7 @@ import { Loading, Nav } from './components/ui'
 import Login from './pages/Login'
 import Setup from './pages/Setup'
 import Inicio from './pages/Inicio'
+import NovaSenha from './pages/NovaSenha'
 
 const Garagem = lazy(() => import('./pages/Garagem'))
 const NovoVeiculo = lazy(() => import('./pages/NovoVeiculo'))
@@ -36,8 +37,9 @@ function Guard({ children }: { children: ReactNode }) {
 }
 
 function Rotas() {
-  const { session, loading } = useApp()
+  const { session, loading, recuperando, fimRecuperacao } = useApp()
   if (loading) return <Loading />
+  if (recuperando && session) return <NovaSenha onPronto={() => { fimRecuperacao(); window.location.hash = '#/' }} />
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
