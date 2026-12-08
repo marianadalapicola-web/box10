@@ -6,7 +6,7 @@ import { supabase, errMsg } from '../lib/supabase'
 import { situacao, SUGESTOES } from '../lib/manut'
 import { hojeISO, num } from '../lib/format'
 import { tocar } from '../lib/sound'
-import { avisosLigados, ligarAvisos, desligarAvisos } from '../lib/avisos'
+import { avisosDisponiveis, avisosLigados, ligarAvisos, desligarAvisos } from '../lib/avisos'
 import { Icon } from '../components/Icon'
 import { Loading, Switch, TopBar } from '../components/ui'
 import type { Maintenance } from '../lib/types'
@@ -122,10 +122,10 @@ export default function Manutencao() {
         ))}
       </div>
 
-      <div className="card tight between" style={{ paddingLeft: 18 }}>
+      {avisosDisponiveis() && <div className="card tight between" style={{ paddingLeft: 18 }}>
         <span className="col" style={{ gap: 2 }}><span style={{ fontSize: 14, fontWeight: 600 }}>Avisar neste aparelho</span><span className="muted small">Ao abrir o app, quando faltar 500 km ou 15 dias</span></span>
         <Switch on={avisos} onChange={trocarAvisos} label="Avisar neste aparelho" />
-      </div>
+      </div>}
     </div>
   )
 }

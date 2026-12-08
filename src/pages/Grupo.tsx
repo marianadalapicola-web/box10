@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../lib/app'
+import { CONFIG, linkPublico, nativo } from '../lib/config'
 import { useLoad } from '../lib/hooks'
 import { supabase, errMsg } from '../lib/supabase'
 import { dataCurta, diaHora, reais } from '../lib/format'
@@ -31,14 +32,19 @@ export default function Grupo() {
 
   const { g, membros } = q.data
   const admin = membros.some((m) => m.user_id === uid && m.papel === 'admin')
-  const link = `${window.location.origin}/g/${g.codigo}`
+  const link = linkPublico(`/g/${g.codigo}`)
 
   const compartilhar = async () => {
-    const texto = `Bora pro ${g.tipo === 'bolao' ? 'bolão' : 'pelada'} "${g.nome}" no Box 10! Entra por aqui: ${link}`
-    if (navigator.share) { try { await navigator.share({ title: 'Box 10', text: texto, url: link }); return } catch { return } }
-    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank')
+    const texto = `Bora pro ${g.tipo === 'bolao' ? 'bolão' : 'pelada'} "${g.nome}" no Box 10!` +
+      (CONFIG.apkUrl ? `\n\n1) Baixe o app (Android): ${CONFIG.apkUrl}` : '') +
+      (link ? `\n${CONFIG.apkUrl ? '2) ' : ''}Entre no grupo: ${link}` : '') +
+      `\n\nOu, dentro do app, em Futebol, digite o código: ${g.codigo}`
+    if (navigator.share) { try { await navigator.share({ title: 'Box 10', text: texto }); return } catch { return } }
+    const wa = `https://wa.me/?text=${encodeURIComponent(texto)}`
+    if (nativo) window.location.href = wa
+    else window.open(wa, '_blank')
   }
-  const copiar = async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado') } catch { toast(link) } }
+  const copiar = async () => { try { await navigator.clipboard.writeText(link || g.codigo); toast(link ? 'Link copiado' : 'Código copiado') } catch { toast(link || g.codigo) } }
   const sair = async () => {
     if (!window.confirm(admin && membros.filter((m) => m.papel === 'admin').length === 1 ? 'Você é o único admin. Apagar o grupo para todos?' : 'Sair deste grupo?')) return
     const r = admin && membros.filter((m) => m.papel === 'admin').length === 1
@@ -61,7 +67,7 @@ export default function Grupo() {
         {(params.get('novo') || membros.length < 2) && (
           <div className="card col" style={{ gap: 10 }}>
             <div className="between"><span className="label">Convite · código {g.codigo}</span><button className="btn small" style={{ height: 30 }} onClick={copiar}><Icon name="copy" size={14} />Copiar</button></div>
-            <span style={{ fontSize: 14, fontWeight: 600, wordBreak: 'break-all' }}>{link}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, wordBreak: 'break-all' }}>{link || `Código: ${g.codigo}`}</span>
             <button className="btn outline display block" style={{ height: 46, fontSize: 16 }} onClick={compartilhar}>CONVIDAR PELO WHATSAPP ↗</button>
           </div>
         )}

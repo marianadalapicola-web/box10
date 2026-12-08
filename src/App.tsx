@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppProvider, useApp } from './lib/app'
 import { configured } from './lib/supabase'
 import { Loading, Nav } from './components/ui'
@@ -29,7 +29,6 @@ function Guard({ children }: { children: ReactNode }) {
   const loc = useLocation()
   if (loading) return <Loading />
   if (!session) {
-    try { sessionStorage.setItem('box10.voltar', loc.pathname) } catch { /* ok */ }
     return <Navigate to="/login" replace />
   }
   const nav = !SEM_NAV.some((p) => loc.pathname.startsWith(p))
@@ -68,9 +67,9 @@ export default function App() {
   if (!configured) return <Setup />
   return (
     <AppProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Rotas />
-      </BrowserRouter>
+      </HashRouter>
     </AppProvider>
   )
 }

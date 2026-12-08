@@ -6,6 +6,8 @@ import type { Maintenance, Vehicle } from './types'
 const KEY = 'box10.avisos'
 const DIA = 'box10.avisos.dia'
 
+export const avisosDisponiveis = () => typeof window !== 'undefined' && 'Notification' in window
+
 export const avisosLigados = () => { try { return localStorage.getItem(KEY) === '1' && 'Notification' in window && Notification.permission === 'granted' } catch { return false } }
 
 export async function ligarAvisos() {
@@ -31,7 +33,7 @@ export async function checarAvisos(uid: string) {
   const corpo = pend.slice(0, 3).map((x) => `${x.m.nome} (${x.v?.nome}): ${x.s.texto}`).join('\n')
   try {
     const reg = await navigator.serviceWorker?.getRegistration()
-    if (reg) reg.showNotification('Box 10 · Manutenção', { body: corpo, icon: '/icons/icon-192.png', tag: 'manutencao' })
-    else new Notification('Box 10 · Manutenção', { body: corpo, icon: '/icons/icon-192.png' })
+    if (reg) reg.showNotification('Box 10 · Manutenção', { body: corpo, icon: 'icons/icon-192.png', tag: 'manutencao' })
+    else new Notification('Box 10 · Manutenção', { body: corpo, icon: 'icons/icon-192.png' })
   } catch { /* sem notificação */ }
 }

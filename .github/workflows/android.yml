@@ -1,0 +1,82 @@
+name: Gerar app Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar a plataforma Android (SDK que já vem no GitHub)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          echo "Android SDK: $ANDROID_HOME"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" "platform-tools" | tail -n 3
+
+      - name: Montar o app (telas, 3D e ícones)
+        run: |
+          npm ci
+          npm run build:app
+          npx cap sync android
+
+      - name: Chave definitiva (se configurada nos Secrets)
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar APK e AAB
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          mkdir -p ../saida
+          cp app/build/outputs/apk/release/app-release.apk ../saida/box10.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../saida/box10.aab
+
+      - name: Guardar os arquivos do build
+        uses: actions/upload-artifact@v5
+        with:
+          name: box10-${{ github.run_number }}
+          path: saida/*
+
+      - name: Publicar versão para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          KEY=$([ -n "${KEYSTORE_FILE:-}" ] && echo "chave definitiva" || echo "chave de teste")
+          gh release create "$TAG" saida/box10.apk saida/box10.aab \
+            --title "Box 10 $TAG" \
+            --notes "APK para instalar no Android (assinado com $KEY). Gerado automaticamente a partir do commit ${GITHUB_SHA::7}." \
+            --latest

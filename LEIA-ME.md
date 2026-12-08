@@ -1,105 +1,101 @@
-# Box 10 — Garagem e Futebol
+# Guia de configuração — Box 10 (app Android + versão para iPhone)
 
-App (PWA) para o público masculino: **garagem** (carro 3D, fotos, ficha, manutenção, combustível, comparador)
-e **futebol** (bolão, tabela, pelada com sorteio de times, caixinha e artilharia), com **níveis, XP e rankings**.
+Tempo: uns 20 minutos, uma única vez. **Você não precisa instalar nada no computador**:
+tudo é feito no navegador (Supabase e GitHub) e o GitHub gera o app sozinho, igual ao Missões Florescer.
 
-Feito com React + Vite (web app instalável no celular) e Supabase (login, banco, fotos).
+> Enquanto o `public/config.js` estiver vazio, o app abre numa tela avisando que falta ligar o Supabase.
 
 ---
 
-## Passo a passo para colocar no ar
+## 1. Criar o banco no Supabase (grátis)
 
-São 4 etapas: banco de dados → login → rodar/publicar → instalar no celular.
+1. Entre em <https://supabase.com> → **New project** → Name: `box10` → crie uma senha forte →
+   **Region: South America (São Paulo)**. Espere ficar pronto (~2 min).
 
-### 1. Criar o banco no Supabase
+## 2. Criar tabelas e regras de segurança
 
-1. Entre em [supabase.com](https://supabase.com), abra o projeto **box10**.
-2. No menu lateral, clique em **SQL Editor** → **New query**.
-3. Abra o arquivo `supabase/migrations/0001_box10.sql` deste repositório, copie **tudo** e cole no editor.
-4. Clique em **Run**. Deve aparecer "Success. No rows returned".
+1. Menu **SQL Editor** → **New query**.
+2. Abra [`supabase/migrations/0001_box10.sql`](supabase/migrations/0001_box10.sql) aqui no GitHub,
+   botão **Copy raw file**, cole no Supabase.
+3. **Run**. Deve aparecer *Success. No rows returned*.
 
-Isso cria todas as tabelas, as regras de segurança (cada um só vê o que é seu e dos seus grupos),
-o cálculo automático de pontos do bolão, o XP e a pasta de fotos.
+Isso cria tudo: garagem, fotos, manutenção, combustível, grupos, bolão (com cálculo automático de pontos),
+pelada, XP e as regras para cada pessoa só ver o que é dela e dos grupos dela.
 
-### 2. Ligar o login
+## 3. Login com código de 6 dígitos no e-mail
 
-Em **Authentication → URL Configuration**:
+O Box 10 não usa senha nem link: a pessoa digita o e-mail e recebe um **código**.
 
-- **Site URL**: o endereço onde o app vai ficar (ex.: `https://box10.vercel.app`). Enquanto testa no computador, use `http://localhost:5173`.
-- **Redirect URLs**: adicione o mesmo endereço com `/**` no final (ex.: `https://box10.vercel.app/**` e `http://localhost:5173/**`).
+1. **Authentication → Emails (Email Templates)** → **Magic Link** — troque o texto por:
+   ```
+   <h2>Box 10</h2><p>Seu código de acesso é: <b>{{ .Token }}</b></p>
+   ```
+2. Faça o mesmo em **Confirm signup**:
+   ```
+   <h2>Box 10</h2><p>Seu código para confirmar a conta é: <b>{{ .Token }}</b></p>
+   ```
+3. Em **Authentication → Sign In / Providers → Email**, confira se **Email** está ligado.
 
-Em **Authentication → Providers**:
+> O Supabase grátis envia poucos e-mails por hora. Para muitos usuários, configure um SMTP próprio
+> em **Authentication → Emails → SMTP Settings** (ex.: Brevo ou Resend, ambos têm plano grátis).
 
-- **Email**: já vem ligado. Funciona na hora (o app manda um link de acesso por e-mail).
-- **Google**: precisa criar uma credencial OAuth no [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
-  (tipo "Aplicativo da Web"). Em "URIs de redirecionamento autorizados", cole a **Callback URL** que o Supabase mostra
-  na tela do provedor Google. Depois copie o *Client ID* e o *Client Secret* de volta para o Supabase e ative.
-- **Apple**: exige conta de desenvolvedor Apple (US$ 99/ano). Pode deixar para depois: o botão fica no app,
-  mas só funciona quando o provedor estiver ativado.
+## 4. Ligar o app ao banco
 
-### 3. Rodar no computador (opcional) e publicar
+1. No Supabase: **Project Settings → API** (ou **API Keys**). Copie:
+   - **Project URL** (ex.: `https://abcdefgh.supabase.co`)
+   - chave **anon / publishable** (pode ficar pública; quem protege os dados são as regras do passo 2).
+     ⚠️ Nunca use a chave **service_role / secret**.
+2. Aqui no GitHub, abra [`public/config.js`](public/config.js) → ícone de **lápis** (Edit).
+3. Cole a URL em `supabaseUrl` e a chave em `supabaseAnonKey` → **Commit changes**.
+4. Vá na aba **Actions**: o GitHub começa a gerar o APK novo (uns 5 a 10 minutos).
+   Quando ficar verde ✅, o app novo está em **Releases**.
 
-Pegue a URL e a chave em **Project Settings → API** (use a chave **anon / public**, nunca a *service_role*).
+## 5. Ligar a versão para iPhone (uma vez só)
 
-**Rodar no computador** (precisa do [Node.js](https://nodejs.org) 20 ou mais novo):
+1. Aqui no GitHub: **Settings → Pages** → em **Source**, escolha **GitHub Actions**.
+2. Na aba **Actions**, abra **Publicar versão web (iPhone)** → **Run workflow**.
+3. O endereço fica: <https://marianadalapicola-web.github.io/box10/>
+4. No iPhone, abra no **Safari** → botão Compartilhar → **Adicionar à Tela de Início**.
 
-```bash
-npm install
-cp .env.example .env      # depois edite o .env com a URL e a chave
-npm run dev               # abre em http://localhost:5173
-```
+## 6. Instalar no celular (Android)
 
-**Publicar de graça na Vercel** (recomendado):
+1. No celular, abra o link:
+   <https://github.com/marianadalapicola-web/box10/releases/latest/download/box10.apk>
+2. O Android vai pedir para **permitir instalar apps desta fonte** (navegador/Arquivos) → permitir.
+3. Toque em **Instalar**. O ícone verde-limão com o **10** aparece na tela inicial.
 
-1. Entre em [vercel.com](https://vercel.com) com a sua conta do GitHub → **Add New → Project** → escolha o repositório **box10**.
-2. Em **Environment Variables**, adicione:
-   - `VITE_SUPABASE_URL` = a URL do projeto
-   - `VITE_SUPABASE_ANON_KEY` = a chave anon
-3. Clique em **Deploy**. Em 1 minuto você recebe o endereço (ex.: `box10.vercel.app`).
-4. Volte ao Supabase (etapa 2) e coloque esse endereço em **Site URL** e **Redirect URLs**.
-
-Cada vez que um código novo for enviado ao GitHub, a Vercel publica a nova versão sozinha.
-
-### 4. Instalar no celular
-
-- **Android (Chrome)**: abra o endereço → menu ⋮ → **Instalar app**.
-- **iPhone (Safari)**: abra o endereço → botão Compartilhar → **Adicionar à Tela de Início**.
-
-O Box 10 abre em tela cheia, com ícone próprio, como um app normal.
+Atualizações: basta baixar e instalar o APK novo por cima (os dados ficam no Supabase).
 
 ---
 
 ## Como usar
 
 - **Garagem**: cadastre o carro ou a moto. No carro, troque entre **3D** e **Foto** e escolha a cor do 3D.
-  Tire fotos pelo **+** (com contorno guia, enquadramento e opção de **borrar a placa**). Toque na rodagem para atualizar o km.
-- **Manutenção**: os itens já vêm sugeridos; toque num item e em **Feito hoje** para registrar (ganha XP).
-  Ligue **Avisar neste aparelho** para receber lembrete quando faltar 500 km ou 15 dias.
+  Tire fotos pelo **+** (com contorno guia, enquadramento e **borrão da placa**). Toque na rodagem para atualizar o km.
+- **Manutenção**: os itens já vêm sugeridos. Toque num item → **Feito hoje** para registrar (ganha XP).
 - **Combustível**: litros + valor + km rodados → o app calcula km/L e R$/km.
 - **Bolão**: quem cria o grupo é o **admin** e cadastra os jogos. Os amigos palpitam até a hora do jogo.
-  Depois o admin lança o resultado e os pontos são calculados sozinhos. A **Tabela** é montada com os resultados lançados.
-- **Pelada**: cada um confirma presença; o admin sorteia os times, marca quem pagou a caixinha e os gols (artilharia).
-- **Convites**: em cada grupo há o link `.../g/CÓDIGO` e o botão de convidar pelo WhatsApp.
+  Depois o admin lança o resultado e os pontos saem sozinhos. A **Tabela** é montada com esses resultados.
+- **Pelada**: cada um confirma presença; o admin sorteia os times, marca quem pagou a caixinha e os gols.
+- **Convites**: no grupo, **Convidar pelo WhatsApp** manda o link do APK, o link do grupo e o **código**.
+  Quem já tem o app digita o código em **Futebol → Código de convite**.
 - **XP**: palpite +10, placar exato +50, manutenção +20, presença +15, abastecimento +5. Só o servidor dá XP.
+
+## Opcional
+
+- **Entrar com Google (só na versão web)**: configure o Google em **Authentication → Providers → Google**
+  e troque `loginGoogle: false` para `true` no `public/config.js`. No APK o login continua por código.
+- **Play Store**: o GitHub já gera o arquivo `.aab` junto com o APK. Para publicar, crie uma chave definitiva
+  e coloque em **Settings → Secrets and variables → Actions** (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
+  `KEY_ALIAS`, `KEY_PASSWORD`) — mesmo esquema do Missões Florescer.
 
 ## O que ainda não está nesta versão
 
-- **Recorte automático do fundo da foto**: precisa de um serviço pago (ex.: remove.bg) ou de um modelo pesado no celular.
-- **Notificação com o app fechado (push)**: os avisos aparecem quando o app é aberto. Push real precisa de um servidor de envio.
-- **Jogos e placares automáticos (API de futebol)**: por enquanto o admin cadastra; dá para ligar uma API depois.
-- **Lojas (Play Store / App Store)**: o PWA já instala pelo navegador. Para as lojas, o próximo passo é empacotar.
-
-## Estrutura
-
-```
-src/pages/          telas (Início, Garagem, Manutenção, Combustível, Ficha, Comparador, Futebol, Grupo, Tabela, Perfil…)
-src/components/     peças visuais (ícones, navegação, carro 3D)
-src/lib/            conexão com o Supabase, XP, sons, fotos, regras de manutenção
-supabase/migrations banco de dados completo (rodar uma vez no SQL Editor)
-public/models/      carro 3D (ver CREDITOS.md)
-```
+- **Recorte automático do fundo da foto** (precisa de serviço pago).
+- **Lembrete de manutenção com o app fechado** (próximo passo: notificações locais no Android).
+- **Jogos e placares automáticos** por uma API de futebol (por enquanto o admin cadastra).
 
 ## Créditos
 
-Modelo 3D "Car Concept" — Eric Chadwick / Darmstadt Graphics Group, licença CC BY 4.0
-(o crédito aparece na tela da garagem e no perfil; mantenha-o). Detalhes em `public/models/CREDITOS.md`.
+Modelo 3D "Car Concept" — Eric Chadwick / Darmstadt Graphics Group, licença CC BY 4.0.
+O crédito aparece na garagem e no perfil; mantenha-o. Detalhes em `public/models/CREDITOS.md`.

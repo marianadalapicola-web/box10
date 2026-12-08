@@ -78,7 +78,7 @@ export default function Car3D({ cor, auto }: Props) {
 
     const loader = new GLTFLoader()
     loader.setMeshoptDecoder(MeshoptDecoder)
-    loader.load('/models/carro-conceito.glb', (gltf) => {
+    loader.load(import.meta.env.BASE_URL + 'models/carro-conceito.glb', (gltf) => {
       if (morto) return
       const car = gltf.scene
       car.updateMatrixWorld(true)

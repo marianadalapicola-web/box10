@@ -1,0 +1,13 @@
+{
+  "appId": "br.com.box10.app",
+  "appName": "Box 10",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0B0B0C"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
