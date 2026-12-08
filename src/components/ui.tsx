@@ -1,0 +1,89 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Icon } from './Icon'
+import { urlFoto } from '../lib/fotos'
+import { iniciais } from '../lib/format'
+import { tocar } from '../lib/sound'
+
+export function Nav() {
+  const item = (to: string, icon: string, label: string) => (
+    <NavLink to={to} className={({ isActive }) => (isActive ? 'active' : '')} aria-label={label} onClick={() => tocar('clique')}>
+      {({ isActive }) => (<><Icon name={icon} />{isActive && label}</>)}
+    </NavLink>
+  )
+  return (
+    <nav className="nav">
+      {item('/', 'home', 'Início')}
+      {item('/garagem', 'car', 'Garagem')}
+      {item('/futebol', 'ball', 'Futebol')}
+      {item('/perfil', 'user', 'Perfil')}
+    </nav>
+  )
+}
+
+export function TopBar({ title, back, right }: { title?: ReactNode; back?: string | true; right?: ReactNode }) {
+  const nav = useNavigate()
+  return (
+    <div className="between">
+      {back ? (
+        <button className="icon-btn" aria-label="Voltar" onClick={() => (back === true ? nav(-1) : nav(back))}><Icon name="back" size={18} /></button>
+      ) : <span style={{ width: 44 }} />}
+      <span style={{ fontSize: 17, fontWeight: 700 }}>{title}</span>
+      {right || <span style={{ width: 44 }} />}
+    </div>
+  )
+}
+
+export function Ticks({ total = 28, pos, height = 30 }: { total?: number; pos: number; height?: number }) {
+  const at = Math.round(Math.max(0, Math.min(1, pos)) * (total - 1))
+  return (
+    <div className="ticks" style={{ height }} aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} style={{ height: i === at ? height : i < at ? height * 0.62 : height * 0.45, background: i === at ? 'var(--lime)' : i < at ? '#5a5a5f' : '#2e2e32' }} />
+      ))}
+    </div>
+  )
+}
+
+export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button className={'switch' + (on ? ' on' : '')} role="switch" aria-checked={on} aria-label={label} onClick={() => { tocar('clique'); onChange(!on) }}><span /></button>
+  )
+}
+
+export function Avatar({ nome, url, size = 40, bg, fg }: { nome: string; url?: string | null; size?: number; bg?: string; fg?: string }) {
+  return (
+    <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: fg }}>
+      {url ? <img src={url} alt="" referrerPolicy="no-referrer" /> : iniciais(nome)}
+    </span>
+  )
+}
+
+export function Foto({ path, alt, style, className }: { path: string | null | undefined; alt: string; style?: React.CSSProperties; className?: string }) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => { let ok = true; urlFoto(path).then((u) => ok && setUrl(u)); return () => { ok = false } }, [path])
+  if (!url) return null
+  return <img src={url} alt={alt} style={style} className={className} />
+}
+
+export function Loading() {
+  return <div className="loading-screen"><div className="spinner" aria-label="Carregando" /></div>
+}
+
+export function ArrowCircle({ dark }: { dark?: boolean }) {
+  return (
+    <span className="icon-btn" style={{ width: 40, height: 40, background: dark ? 'var(--bg)' : 'var(--chip)', color: dark ? 'var(--lime)' : 'var(--text)' }}>
+      <Icon name="arrow" size={16} stroke={2.2} />
+    </span>
+  )
+}
+
+export function Empty({ title, text, to, cta }: { title: string; text: string; to?: string; cta?: string }) {
+  return (
+    <div className="empty">
+      <strong style={{ color: 'var(--text)', fontSize: 16 }}>{title}</strong>
+      <span style={{ fontSize: 14 }}>{text}</span>
+      {to && cta && <Link className="btn lime small" to={to}>{cta}</Link>}
+    </div>
+  )
+}
