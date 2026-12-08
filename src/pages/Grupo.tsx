@@ -15,7 +15,7 @@ type Rank = { user_id: string; nome: string; avatar_url: string | null; pontos?:
 export default function Grupo() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const { session, toast } = useApp()
+  const { session, toast, confirmar } = useApp()
   const uid = session!.user.id
   const nav = useNavigate()
 
@@ -46,7 +46,8 @@ export default function Grupo() {
   }
   const copiar = async () => { try { await navigator.clipboard.writeText(link || g.codigo); toast(link ? 'Link copiado' : 'Código copiado') } catch { toast(link || g.codigo) } }
   const sair = async () => {
-    if (!window.confirm(admin && membros.filter((m) => m.papel === 'admin').length === 1 ? 'Você é o único admin. Apagar o grupo para todos?' : 'Sair deste grupo?')) return
+    const unico = admin && membros.filter((m) => m.papel === 'admin').length === 1
+    if (!(await confirmar(unico ? { titulo: 'Apagar o grupo?', texto: 'Você é o único admin. O grupo some para todos, com jogos, palpites e peladas.', sim: 'Apagar', perigo: true } : { titulo: 'Sair deste grupo?', sim: 'Sair', perigo: true }))) return
     const r = admin && membros.filter((m) => m.papel === 'admin').length === 1
       ? await supabase.from('groups').delete().eq('id', g.id)
       : await supabase.from('group_members').delete().eq('group_id', g.id).eq('user_id', uid)
@@ -104,7 +105,7 @@ function Stepper({ v, set, off }: { v: number; set: (n: number) => void; off?: b
 }
 
 function Bolao({ g, admin, uid }: { g: Group; admin: boolean; uid: string }) {
-  const { toast, refreshProfile } = useApp()
+  const { toast, refreshProfile, confirmar } = useApp()
   const [rasc, setRasc] = useState<Record<string, { c: number; f: number }>>({})
   const [form, setForm] = useState({ casa: '', fora: '', quando: '', rodada: '1' })
   const [res, setRes] = useState<Record<string, { c: string; f: string }>>({})
@@ -151,7 +152,7 @@ function Bolao({ g, admin, uid }: { g: Group; admin: boolean; uid: string }) {
     if (error) return toast(errMsg(error), true)
     tocar('torcida'); toast('Resultado lançado. Pontos calculados!'); q.reload(); refreshProfile()
   }
-  const apagarJogo = async (j: Match) => { if (window.confirm(`Apagar ${j.casa} x ${j.fora}?`)) { await supabase.from('matches').delete().eq('id', j.id); q.reload() } }
+  const apagarJogo = async (j: Match) => { if (await confirmar({ titulo: `Apagar ${j.casa} x ${j.fora}?`, texto: 'Os palpites desse jogo também serão apagados.', sim: 'Apagar', perigo: true })) { await supabase.from('matches').delete().eq('id', j.id); q.reload() } }
 
   return (
     <>

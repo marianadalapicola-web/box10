@@ -4,6 +4,7 @@ import { useApp } from '../lib/app'
 import { useGaragem, useLoad } from '../lib/hooks'
 import { supabase, errMsg } from '../lib/supabase'
 import { num } from '../lib/format'
+import { apagarVeiculo } from '../lib/veiculo'
 import { Icon } from '../components/Icon'
 import { Foto, Loading, TopBar } from '../components/ui'
 
@@ -20,7 +21,7 @@ const CAMPOS: { k: string; nome: string; ph: string; numero?: boolean }[] = [
 ]
 
 export default function Ficha() {
-  const { toast, session } = useApp()
+  const { toast, session, confirmar } = useApp()
   const nav = useNavigate()
   const g = useGaragem()
   const v = g.atual
@@ -71,12 +72,10 @@ export default function Ficha() {
   const tirarMod = async (id: string) => { await supabase.from('vehicle_mods').delete().eq('id', id); mods.reload() }
 
   const apagar = async () => {
-    if (!window.confirm(`Tirar "${v.nome}" da garagem? Fotos, manutenção e abastecimentos dele também serão apagados.`)) return
-    const { data: fotos } = await supabase.from('vehicle_photos').select('path').eq('vehicle_id', v.id)
-    const { error } = await supabase.from('vehicles').delete().eq('id', v.id)
-    if (error) return toast(errMsg(error), true)
-    if (fotos?.length) await supabase.storage.from('fotos').remove(fotos.map((f) => f.path))
-    toast('Veículo removido')
+    const ok = await confirmar({ titulo: `Apagar "${v.nome}"?`, texto: 'Fotos, manutenção, abastecimentos e modificações dele também serão apagados. Não dá para desfazer.', sim: 'Apagar', perigo: true })
+    if (!ok) return
+    try { await apagarVeiculo(v) } catch (e) { return toast(errMsg(e), true) }
+    toast('Veículo apagado')
     nav('/garagem', { replace: true })
   }
 
@@ -120,7 +119,7 @@ export default function Ficha() {
         </div>
       </div>
 
-      <button className="btn block" style={{ color: 'var(--danger)' }} onClick={apagar}><Icon name="trash" size={18} />Tirar da garagem</button>
+      <button className="btn block" style={{ color: 'var(--danger)' }} onClick={apagar}><Icon name="trash" size={18} />Apagar veículo</button>
     </div>
   )
 }

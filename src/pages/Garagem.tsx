@@ -6,6 +6,7 @@ import { supabase, errMsg } from '../lib/supabase'
 import { situacao } from '../lib/manut'
 import { dec, int, num } from '../lib/format'
 import { tocar } from '../lib/sound'
+import { apagarVeiculo } from '../lib/veiculo'
 import { Icon } from '../components/Icon'
 import { Foto, Loading, TopBar } from '../components/ui'
 import { CORES } from '../lib/cores'
@@ -16,7 +17,7 @@ const ANGULOS: Angulo[] = ['frente', 'lateral', 'traseira', 'interior']
 const NOME_ANG: Record<Angulo, string> = { frente: 'Frente', lateral: 'Lateral', traseira: 'Traseira', interior: 'Interior' }
 
 export default function Garagem() {
-  const { toast } = useApp()
+  const { toast, confirmar } = useApp()
   const g = useGaragem()
   const v = g.atual
   const [vista, setVista] = useState<'3d' | 'foto'>('3d')
@@ -54,6 +55,13 @@ export default function Garagem() {
     g.reload()
   }
   const usarCapa = async (path: string) => { await salvar({ capa_path: path }); setVista('foto'); toast('Capa atualizada') }
+  const apagar = async () => {
+    const ok = await confirmar({ titulo: `Apagar "${v.nome}"?`, texto: 'Fotos, manutenção, abastecimentos e modificações dele também serão apagados. Não dá para desfazer.', sim: 'Apagar', perigo: true })
+    if (!ok) return
+    try { await apagarVeiculo(v) } catch (e) { return toast(errMsg(e), true) }
+    toast('Veículo apagado')
+    g.reload()
+  }
   const salvarKm = async () => {
     const km = Math.round(num(editKm || ''))
     setEditKm(null)
@@ -155,6 +163,11 @@ export default function Garagem() {
         <span className="col" style={{ gap: 2 }}><span style={{ fontWeight: 700 }}>Comparar com os amigos</span><span className="muted small">Ficha técnica lado a lado</span></span>
         <span className="display lime" style={{ fontSize: 18 }}>VS ↗</span>
       </Link>
+
+      <div className="row" style={{ gap: 8 }}>
+        <Link to="/garagem/ficha" className="btn small" style={{ flex: 1 }}><Icon name="edit" size={16} />Editar ficha</Link>
+        <button className="btn small" style={{ flex: 1, color: 'var(--danger)' }} onClick={apagar}><Icon name="trash" size={16} />Apagar veículo</button>
+      </div>
     </div>
   )
 }
