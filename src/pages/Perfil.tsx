@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../lib/app'
 import { useLoad } from '../lib/hooks'
@@ -6,6 +6,7 @@ import { supabase, errMsg } from '../lib/supabase'
 import { nivel, COMO_GANHAR } from '../lib/xp'
 import { int } from '../lib/format'
 import { setSom, tocar } from '../lib/sound'
+import { prepararFotoPerfil } from '../lib/imagem'
 import { Icon } from '../components/Icon'
 import { Avatar, Switch, Ticks } from '../components/ui'
 import type { Group } from '../lib/types'
@@ -16,6 +17,36 @@ export default function Perfil() {
   const n = nivel(profile?.xp || 0)
   const [editando, setEditando] = useState(false)
   const [nome, setNome] = useState(profile?.nome || '')
+  const [enviando, setEnviando] = useState(false)
+  const arquivo = useRef<HTMLInputElement>(null)
+
+  const trocarFoto = async (f: File | undefined) => {
+    if (!f) return
+    setEnviando(true)
+    try {
+      const blob = await prepararFotoPerfil(f)
+      const path = `${uid}/perfil/${crypto.randomUUID()}.jpg`
+      const { error } = await supabase.storage.from('fotos').upload(path, blob, { contentType: 'image/jpeg' })
+      if (error) throw error
+      const antiga = profile?.avatar_url
+      const { error: e2 } = await supabase.from('profiles').update({ avatar_url: path }).eq('id', uid)
+      if (e2) throw e2
+      if (antiga && !/^https?:/.test(antiga)) await supabase.storage.from('fotos').remove([antiga])
+      await refreshProfile()
+      toast('Foto de perfil atualizada')
+    } catch (e) {
+      toast(errMsg(e), true)
+    } finally {
+      setEnviando(false)
+      if (arquivo.current) arquivo.current.value = ''
+    }
+  }
+  const tirarFoto = async () => {
+    const antiga = profile?.avatar_url
+    await supabase.from('profiles').update({ avatar_url: null }).eq('id', uid)
+    if (antiga && !/^https?:/.test(antiga)) await supabase.storage.from('fotos').remove([antiga])
+    await refreshProfile()
+  }
 
   const ranks = useLoad(async () => {
     const { data: ms } = await supabase.from('group_members').select('groups(*)').eq('user_id', uid)
@@ -46,7 +77,13 @@ export default function Perfil() {
   return (
     <div className="screen">
       <div className="row" style={{ gap: 12 }}>
-        <Avatar nome={profile?.nome || '?'} url={profile?.avatar_url} size={56} />
+        <button onClick={() => arquivo.current?.click()} aria-label="Trocar foto de perfil" disabled={enviando} style={{ position: 'relative', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', borderRadius: '50%' }}>
+          <Avatar nome={profile?.nome || '?'} url={profile?.avatar_url} size={64} />
+          <span style={{ position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: '50%', background: 'var(--lime)', color: 'var(--bg)', border: '2px solid var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {enviando ? <span className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} /> : <Icon name="camera" size={14} stroke={2.4} />}
+          </span>
+        </button>
+        <input ref={arquivo} type="file" accept="image/*" hidden onChange={(e) => trocarFoto(e.target.files?.[0])} />
         <div className="col grow" style={{ gap: 2 }}>
           {editando ? (
             <div className="row" style={{ gap: 6 }}>
@@ -57,6 +94,7 @@ export default function Perfil() {
             <button onClick={() => { setNome(profile?.nome || ''); setEditando(true) }} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', cursor: 'pointer', color: 'var(--text)', fontSize: 20, fontWeight: 700 }}>{profile?.nome} <Icon name="edit" size={14} color="var(--muted)" /></button>
           )}
           <span className="muted" style={{ fontSize: 13 }}>{session?.user.email}</span>
+          {profile?.avatar_url && <button onClick={tirarFoto} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'var(--muted)', fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>Remover foto</button>}
         </div>
       </div>
 

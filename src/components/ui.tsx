@@ -51,10 +51,19 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
   )
 }
 
+// A foto de perfil pode ser um endereço (ex.: Google) ou um arquivo enviado ao app (caminho no Storage)
 export function Avatar({ nome, url, size = 40, bg, fg }: { nome: string; url?: string | null; size?: number; bg?: string; fg?: string }) {
+  const [src, setSrc] = useState<string | null>(url && /^https?:/.test(url) ? url : null)
+  useEffect(() => {
+    let ok = true
+    if (!url) setSrc(null)
+    else if (/^https?:/.test(url)) setSrc(url)
+    else urlFoto(url).then((u) => ok && setSrc(u))
+    return () => { ok = false }
+  }, [url])
   return (
     <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: fg }}>
-      {url ? <img src={url} alt="" referrerPolicy="no-referrer" /> : iniciais(nome)}
+      {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : iniciais(nome)}
     </span>
   )
 }
