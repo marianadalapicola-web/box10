@@ -4,11 +4,11 @@
 // =====================================================================
 window.BOX10_CONFIG = {
   // Supabase → Project Settings → API → "Project URL"
-  supabaseUrl:https://bcxvyttlvkmoedoxvliu.supabase.co/rest/v1/ '',
+  supabaseUrl: 'https://bcxvyttlvkmoedoxvliu.supabase.co',
 
   // Supabase → Project Settings → API → chave "anon" / "publishable"
   // (pode ficar pública; NUNCA cole a chave "service_role" / "secret")
-  supabaseAnonKey:sb_publishable_GQR4ueCwGuvx96z4L0NZeA_xKoLLIGx '',
+  supabaseAnonKey: 'sb_publishable_GQR4ueCwGuvx96z4L0NZeA_xKoLLIGx',
 
   // Endereço da versão web (usado nos links de convite dos grupos)
   siteUrl: 'https://marianadalapicola-web.github.io/box10/',

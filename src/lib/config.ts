@@ -3,7 +3,8 @@ type Config = { supabaseUrl?: string; supabaseAnonKey?: string; siteUrl?: string
 const w = (typeof window !== 'undefined' ? (window as unknown as { BOX10_CONFIG?: Config }).BOX10_CONFIG : undefined) || {}
 
 export const CONFIG = {
-  supabaseUrl: (w.supabaseUrl || import.meta.env.VITE_SUPABASE_URL || '').trim(),
+  // aceita a URL mesmo se vier com /rest/v1/ no final
+  supabaseUrl: (w.supabaseUrl || import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, ''),
   supabaseAnonKey: (w.supabaseAnonKey || import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim(),
   siteUrl: (w.siteUrl || '').trim(),
   apkUrl: (w.apkUrl || '').trim(),
