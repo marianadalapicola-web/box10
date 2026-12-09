@@ -34,7 +34,7 @@ function Guard({ children }: { children: ReactNode }) {
     return <Navigate to="/login" replace />
   }
   const nav = !SEM_NAV.some((p) => loc.pathname.startsWith(p))
-  return <>{children}{nav && <Nav />}</>
+  return <div className={nav ? 'com-nav' : undefined}>{children}{nav && <Nav />}</div>
 }
 
 function Rotas() {

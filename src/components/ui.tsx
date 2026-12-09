@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Icon } from './Icon'
+import { Icon, Logo } from './Icon'
 import { urlFoto } from '../lib/fotos'
 import { iniciais } from '../lib/format'
 import { tocar } from '../lib/sound'
@@ -8,11 +8,12 @@ import { tocar } from '../lib/sound'
 export function Nav() {
   const item = (to: string, icon: string, label: string) => (
     <NavLink to={to} className={({ isActive }) => (isActive ? 'active' : '')} aria-label={label} onClick={() => tocar('clique')}>
-      {({ isActive }) => (<><Icon name={icon} />{isActive && label}</>)}
+      <Icon name={icon} /><span className="nav-label">{label}</span>
     </NavLink>
   )
   return (
     <nav className="nav">
+      <span className="nav-logo"><Logo size={36} /><span className="display" style={{ fontSize: 24 }}>BOX 10</span></span>
       {item('/', 'home', 'Início')}
       {item('/garagem', 'car', 'Garagem')}
       {item('/futebol', 'ball', 'Futebol')}

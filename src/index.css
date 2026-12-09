@@ -118,6 +118,8 @@ img { display: block; max-width: 100%; }
 }
 .nav a { width: 48px; height: 48px; border-radius: 24px; background: var(--chip); color: var(--text); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 14px; }
 .nav a.active { width: auto; padding: 0 18px; background: var(--lime); color: var(--bg); }
+.nav a:not(.active) .nav-label { display: none; }
+.nav-logo { display: none; }
 
 .ticks { display: flex; align-items: center; justify-content: space-between; height: 30px; }
 .ticks span { width: 3px; border-radius: 2px; }
@@ -147,5 +149,51 @@ img { display: block; max-width: 100%; }
 .loading-screen { min-height: 100dvh; display: flex; align-items: center; justify-content: center; }
 
 .table-row { display: grid; grid-template-columns: 28px 1fr 40px 32px 40px; gap: 6px; align-items: center; min-height: 38px; padding: 0 10px; border-radius: 12px; }
+
+/* ===================== COMPUTADOR E TABLET DEITADO ===================== */
+@media (hover: hover) {
+  a.card, button.card, .chip, .btn, .icon-btn, .list-pill { transition: filter .15s, transform .15s; }
+  a.card:hover, button.card:hover, .list-pill:hover { filter: brightness(1.12); }
+  .btn:hover:not(:disabled), .chip:hover, .icon-btn:hover { filter: brightness(1.15); }
+}
+
+@media (min-width: 900px) {
+  .com-nav { padding-left: 248px; }
+  .screen { max-width: 860px; padding: 32px 36px 56px; gap: 16px; }
+  .screen.flush { padding: 0 0 56px; }
+  .screen.flush > .pad { padding: 0 36px; gap: 16px; }
+  .screen.flush > :first-child { border-radius: 0 0 32px 32px; }
+  .screen.no-nav { padding-bottom: 40px; }
+
+  .nav {
+    left: 0; top: 0; bottom: 0; transform: none; width: 232px; max-width: none; height: 100vh;
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 8px;
+    border-radius: 0; padding: 28px 16px; box-shadow: none; background: var(--card-2); border-right: 1px solid var(--line);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; }
+  .nav a { width: auto; height: 52px; border-radius: 16px; justify-content: flex-start; padding: 0 16px; gap: 12px; background: transparent; font-size: 15px; }
+  .nav a.active { padding: 0 16px; }
+  .nav a:not(.active) .nav-label { display: inline; }
+  .nav a:not(.active):hover { background: var(--card); }
+
+  .stage { height: 520px; }
+  .grid2.wide-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .toast { top: 24px; }
+  .so-celular { display: none !important; }
+
+  /* tela de entrada: chamada à esquerda, formulário à direita */
+  .screen.login {
+    max-width: 1080px; min-height: 100dvh; display: grid; grid-template-columns: 1.15fr .85fr;
+    grid-template-areas: "logo logo" "hero form"; align-items: center; column-gap: 64px; padding: 40px 48px;
+  }
+  .login .login-logo { grid-area: logo; align-self: start; }
+  .login .login-hero { grid-area: hero; margin-top: 0 !important; }
+  .login .login-hero h1 { font-size: 92px !important; }
+  .login .login-form { grid-area: form; margin-top: 0 !important; background: var(--card); padding: 28px; border-radius: 28px; }
+}
+
+@media (min-width: 1280px) {
+  .screen { max-width: 980px; }
+}
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -56,18 +56,18 @@ export default function Login() {
   const titulo = modo === 'entrar' ? 'Entrar' : modo === 'criar' ? 'Criar conta' : 'Receber link para nova senha'
 
   return (
-    <div className="screen no-nav" style={{ position: 'relative', overflow: 'hidden' }}>
+    <div className="screen no-nav login" style={{ position: 'relative', overflow: 'hidden' }}>
       <div className="dots-lime" style={{ position: 'absolute', left: -40, top: 120, width: 300, height: 300, borderRadius: '50%', opacity: 0.6 }} aria-hidden="true" />
       <div className="display" style={{ position: 'absolute', right: -30, top: 150, fontSize: 360, color: '#161618', letterSpacing: -6 }} aria-hidden="true">10</div>
-      <div className="row" style={{ position: 'relative' }}>
+      <div className="row login-logo" style={{ position: 'relative' }}>
         <Logo /><span className="display" style={{ fontSize: 20 }}>BOX 10</span>
       </div>
-      <div style={{ marginTop: 'auto', position: 'relative', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="login-hero" style={{ marginTop: 'auto', position: 'relative', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <span className="lime" style={{ fontSize: 13, fontWeight: 600, letterSpacing: 2 }}>GARAGEM + FUTEBOL</span>
         <h1 className="display" style={{ fontSize: 56 }}>SEU CARRO.<br />SUA PELADA.<br /><span className="lime">SEU BOX.</span></h1>
       </div>
 
-      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>
+      <div className="login-form" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>
         {modo !== 'esqueci' && (
           <div className="seg">
             <button className={modo === 'entrar' ? 'on' : ''} onClick={() => trocar('entrar')}>Entrar</button>

@@ -123,7 +123,7 @@ export default function Perfil() {
       </div>
 
       {ranks.data && ranks.data.length > 0 ? (
-        <div className="grid2">
+        <div className="grid2 wide-4">
           {ranks.data.slice(0, 4).map((r, i) => (
             <Link key={r.g.id} to={`/grupo/${r.g.id}`} className={'card ' + (i % 2 ? 'light' : 'lime-bg dots')} style={{ padding: 14, borderRadius: 22, display: 'flex', flexDirection: 'column', gap: 2, color: 'var(--bg)' }}>
               <span className="display" style={{ fontSize: 40 }}>{r.pos}º</span>

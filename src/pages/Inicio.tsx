@@ -42,7 +42,7 @@ export default function Inicio() {
   return (
     <div className="screen">
       <div className="between">
-        <Logo />
+        <span className="so-celular"><Logo /></span><span />
         <Link to="/perfil" className="row" style={{ background: 'var(--card)', borderRadius: 24, padding: 4, gap: 6 }} aria-label="Perfil">
           <Avatar nome={profile?.nome || '?'} url={profile?.avatar_url} size={36} />
           <span className="icon-btn ghost" style={{ width: 36, height: 36 }}><Icon name="menu" size={16} /></span>
