@@ -19,6 +19,7 @@ export default function Manutencao() {
   const [form, setForm] = useState({ nome: '', km: '', dias: '', ultimoKm: '', ultimaData: '' })
   const [novo, setNovo] = useState(false)
   const [avisos, setAvisos] = useState(avisosLigados())
+  const [custo, setCusto] = useState('')
 
   const q = useLoad(async () => {
     if (!v) return [] as Maintenance[]
@@ -52,6 +53,9 @@ export default function Manutencao() {
   const feito = async (m: Maintenance) => {
     const { error } = await supabase.from('maintenance_items').update({ ultimo_km: v.odometro_km, ultima_data: hojeISO() }).eq('id', m.id)
     if (error) return toast(errMsg(error), true)
+    const c = num(custo)
+    if (c > 0) await supabase.from('vehicle_expenses').insert({ vehicle_id: v.id, owner: session!.user.id, categoria: /ipva|licenciamento/i.test(m.nome) ? 'documentos' : 'manutencao', descricao: m.nome, valor: c })
+    setCusto('')
     tocar('motor'); toast(`${m.nome} registrado · +20 XP`)
     setAberto(null); q.reload()
   }
@@ -76,6 +80,7 @@ export default function Manutencao() {
         <label className="field">ÚLTIMA VEZ (KM)<input className="input" inputMode="numeric" value={form.ultimoKm} onChange={(e) => setForm({ ...form, ultimoKm: e.target.value })} placeholder={String(v.odometro_km || '')} /></label>
         <label className="field">ÚLTIMA VEZ (DATA)<input className="input" type="date" value={form.ultimaData} onChange={(e) => setForm({ ...form, ultimaData: e.target.value })} /></label>
       </div>
+      {m && <label className="field">QUANTO CUSTOU? (OPCIONAL, ENTRA EM GASTOS)<input className="input" inputMode="decimal" value={custo} onChange={(e) => setCusto(e.target.value)} placeholder="R$ 0,00" /></label>}
       {m ? (
         <div className="row">
           <button className="btn lime" style={{ flex: 2 }} onClick={() => feito(m)}><Icon name="check" size={18} />Feito hoje</button>

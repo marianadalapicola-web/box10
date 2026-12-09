@@ -15,6 +15,7 @@ const Ficha = lazy(() => import('./pages/Ficha'))
 const Manutencao = lazy(() => import('./pages/Manutencao'))
 const Combustivel = lazy(() => import('./pages/Combustivel'))
 const Comparador = lazy(() => import('./pages/Comparador'))
+const Gastos = lazy(() => import('./pages/Gastos'))
 const GaragemAmigo = lazy(() => import('./pages/GaragemAmigo'))
 const Futebol = lazy(() => import('./pages/Futebol'))
 const CriarGrupo = lazy(() => import('./pages/CriarGrupo'))
@@ -52,6 +53,7 @@ function Rotas() {
         <Route path="/garagem/manutencao" element={<Guard><Manutencao /></Guard>} />
         <Route path="/garagem/combustivel" element={<Guard><Combustivel /></Guard>} />
         <Route path="/garagem/comparar" element={<Guard><Comparador /></Guard>} />
+        <Route path="/garagem/gastos" element={<Guard><Gastos /></Guard>} />
         <Route path="/amigo/:userId" element={<Guard><GaragemAmigo /></Guard>} />
         <Route path="/futebol" element={<Guard><Futebol /></Guard>} />
         <Route path="/futebol/criar" element={<Guard><CriarGrupo /></Guard>} />

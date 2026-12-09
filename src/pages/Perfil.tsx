@@ -7,9 +7,11 @@ import { nivel, COMO_GANHAR } from '../lib/xp'
 import { int } from '../lib/format'
 import { setSom, tocar } from '../lib/sound'
 import { prepararFotoPerfil } from '../lib/imagem'
+import { cardNivel } from '../lib/cards'
+import { compartilharImagem } from '../lib/compartilhar'
 import { Icon } from '../components/Icon'
 import { Avatar, Switch, Ticks } from '../components/ui'
-import type { Group } from '../lib/types'
+import type { Group, Profile } from '../lib/types'
 
 export default function Perfil() {
   const { profile, session, refreshProfile, toast } = useApp()
@@ -60,6 +62,20 @@ export default function Perfil() {
     return out.filter((x) => x.pos > 0).sort((a, b) => a.pos - b.pos)
   }, [uid])
 
+  const geral = useLoad(async () => {
+    const { data } = await supabase.from('profiles').select('id, nome, avatar_url, xp').order('xp', { ascending: false }).limit(50)
+    return (data || []) as Pick<Profile, 'id' | 'nome' | 'avatar_url' | 'xp'>[]
+  }, [uid, profile?.xp])
+  const [verTodos, setVerTodos] = useState(false)
+
+  const compartilhar = async () => {
+    try {
+      const destaques = (ranks.data || []).slice(0, 2).map((r) => `${r.pos}º ${r.g.tipo === 'bolao' ? 'palpiteiro' : 'artilheiro'} · ${r.g.nome}`)
+      const img = await cardNivel({ nome: profile?.nome || '', nivel: n.nivel, xp: `${int(profile?.xp || 0)} XP`, progresso: n.progresso, destaques })
+      await compartilharImagem(img, 'box10-nivel', `Cheguei no nível ${n.nivel} no Box 10!`)
+    } catch (e) { toast(errMsg(e), true) }
+  }
+
   const salvarNome = async () => {
     const t = nome.trim()
     if (t.length < 2) return
@@ -103,6 +119,7 @@ export default function Perfil() {
         <span className="display" style={{ fontSize: 42, position: 'relative' }}>NÍVEL <span className="lime">{n.nivel}</span></span>
         <div style={{ position: 'relative' }}><Ticks total={30} pos={n.progresso} height={36} /></div>
         <div className="between small" style={{ fontWeight: 700, position: 'relative' }}><span className="lime">{int(profile?.xp || 0)} XP</span><span className="muted">faltam {int(n.falta)} para o nível {n.nivel + 1}</span></div>
+        <button className="btn small" style={{ position: 'relative', alignSelf: 'flex-start', height: 34 }} onClick={compartilhar}><Icon name="share" size={14} />Compartilhar meu nível</button>
       </div>
 
       {ranks.data && ranks.data.length > 0 ? (
@@ -117,6 +134,22 @@ export default function Perfil() {
         </div>
       ) : (
         <Link to="/futebol" className="card outline between" style={{ color: 'var(--text)' }}><span>Entre num grupo para aparecer nos rankings</span><Icon name="arrow" /></Link>
+      )}
+
+      {geral.data && geral.data.length > 1 && (
+        <div className="card col" style={{ gap: 8 }}>
+          <div className="between"><span className="display" style={{ fontSize: 20 }}>RANKING GERAL DE XP</span><span className="muted small">você e os amigos dos grupos</span></div>
+          {(verTodos ? geral.data : geral.data.slice(0, 5)).map((p, i) => (
+            <div key={p.id} className="row" style={{ background: p.id === uid ? 'var(--text)' : 'transparent', color: p.id === uid ? 'var(--bg)' : 'var(--text)', borderRadius: 14, padding: '4px 8px' }}>
+              <span className="display" style={{ width: 26, fontSize: 18, color: p.id === uid ? 'var(--bg)' : i < 3 ? 'var(--lime)' : 'var(--muted)' }}>{i + 1}</span>
+              <Avatar nome={p.nome} url={p.avatar_url} size={30} />
+              <span className="grow" style={{ fontWeight: 600, fontSize: 14 }}>{p.nome}{p.id === uid ? ' (você)' : ''}</span>
+              <span className="display" style={{ fontSize: 16 }}>{int(p.xp)} XP</span>
+            </div>
+          ))}
+          {!verTodos && geral.data.findIndex((p) => p.id === uid) >= 5 && <span className="muted small">Você está em {geral.data.findIndex((p) => p.id === uid) + 1}º</span>}
+          {geral.data.length > 5 && <button className="btn small" onClick={() => setVerTodos(!verTodos)}>{verTodos ? 'Mostrar menos' : `Ver todos (${geral.data.length})`}</button>}
+        </div>
       )}
 
       <div className="card col" style={{ gap: 8, padding: '14px 16px' }}>

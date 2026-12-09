@@ -18,6 +18,9 @@ tudo é feito no navegador (Supabase e GitHub) e o GitHub gera o app sozinho, ig
 2. Abra [`supabase/migrations/0001_box10.sql`](supabase/migrations/0001_box10.sql) aqui no GitHub,
    botão **Copy raw file**, cole no Supabase.
 3. **Run**. Deve aparecer *Success. No rows returned*.
+4. Faça o mesmo com [`supabase/migrations/0002_melhorias.sql`](supabase/migrations/0002_melhorias.sql)
+   (gastos, álcool x gasolina, pelada com vagas/caixa/craque, resenha e jogos automáticos).
+   Pode rodar de novo sem problema.
 
 Isso cria tudo: garagem, fotos, manutenção, combustível, grupos, bolão (com cálculo automático de pontos),
 pelada, XP e as regras para cada pessoa só ver o que é dela e dos grupos dela.
@@ -76,7 +79,33 @@ Atualizações: basta baixar e instalar o APK novo por cima (os dados ficam no S
 - **Pelada**: cada um confirma presença; o admin sorteia os times, marca quem pagou a caixinha e os gols.
 - **Convites**: no grupo, **Convidar pelo WhatsApp** manda o link do APK, o link do grupo e o **código**.
   Quem já tem o app digita o código em **Futebol → Código de convite**.
+- **Gastos**: Garagem → **Gastos ↗**. Combustível entra sozinho; registre manutenção, IPVA, seguro, lavagem…
+  Ao marcar uma manutenção como feita, dá para informar quanto custou.
+- **Álcool ou gasolina?**: em Combustível, digite os preços da bomba. Registrando o tipo de cada abastecimento,
+  a conta passa a usar o consumo real do seu carro (em vez da regra dos 70%).
+- **Pelada**: vagas com **lista de espera** automática, **caixa** (caixinhas pagas + entradas − gastos),
+  **times equilibrados** pelo nível de cada jogador (o admin define de 1 a 5 em *Ajustes da pelada*)
+  e **craque da pelada** votado por quem jogou.
+- **Resenha**: mural de conversa em cada grupo, atualiza na hora.
+- **Compartilhar**: ranking do bolão, artilharia, seu carro e seu nível viram imagem para WhatsApp e Instagram.
+- **Ranking geral de XP**: no Perfil, você e todos os amigos dos seus grupos.
 - **XP**: palpite +10, placar exato +50, manutenção +20, presença +15, abastecimento +5. Só o servidor dá XP.
+
+## 7. Jogos automáticos no bolão (opcional, grátis)
+
+Com isso, os bolões criados com um campeonato (Brasileirão, Champions…) recebem os jogos e os placares sozinhos,
+a cada 3 horas, e os pontos são calculados na hora.
+
+1. Crie uma conta grátis em <https://www.football-data.org/client/register> e copie o **token** que chega no e-mail.
+2. No Supabase: **Project Settings → API Keys** → copie a chave **secret** (ou *service_role*).
+   ⚠️ Essa chave é poderosa: ela vai **só** nos Secrets do GitHub, nunca no `config.js`.
+3. Aqui no GitHub: **Settings → Secrets and variables → Actions → New repository secret**, crie os dois:
+   - `FOOTBALL_DATA_TOKEN` = o token do football-data
+   - `SUPABASE_SECRET_KEY` = a chave secret do Supabase
+4. Aba **Actions** → **Atualizar jogos do bolão** → **Run workflow** para buscar os jogos na hora.
+
+Campeonatos grátis: Brasileirão Série A, Champions League, Premier League, La Liga, Serie A (Itália),
+Bundesliga, Ligue 1 e Liga Portugal. Os placares podem chegar com alguns minutos de atraso.
 
 ## Opcional
 
@@ -90,7 +119,6 @@ Atualizações: basta baixar e instalar o APK novo por cima (os dados ficam no S
 
 - **Recorte automático do fundo da foto** (precisa de serviço pago).
 - **Lembrete de manutenção com o app fechado** (próximo passo: notificações locais no Android).
-- **Jogos e placares automáticos** por uma API de futebol (por enquanto o admin cadastra).
 
 ## Créditos
 

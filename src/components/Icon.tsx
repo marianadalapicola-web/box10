@@ -28,6 +28,8 @@ const paths: Record<string, string> = {
   sound: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-5.9',
   flash: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  rotate24: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  share2: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7',
 }
 
 export function Icon({ name, size = 20, color = 'currentColor', stroke = 2 }: P) {

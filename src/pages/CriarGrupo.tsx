@@ -5,16 +5,16 @@ import { supabase, errMsg } from '../lib/supabase'
 import { num } from '../lib/format'
 import { tocar } from '../lib/sound'
 import { Icon } from '../components/Icon'
+import { COMPETICOES } from '../lib/competicoes'
 
 const DIAS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM']
-const CAMPS = ['Brasileirão Série A', 'Copa do Brasil', 'Libertadores', 'Copa do Mundo', 'Personalizado']
+
 
 export default function CriarGrupo() {
   const { session, toast } = useApp()
   const nav = useNavigate()
   const [tipo, setTipo] = useState<'bolao' | 'pelada'>('bolao')
   const [nome, setNome] = useState('')
-  const [camp, setCamp] = useState(CAMPS[0])
   const [exato, setExato] = useState('10')
   const [venc, setVenc] = useState('5')
   const [dia, setDia] = useState('QUI')
@@ -22,6 +22,8 @@ export default function CriarGrupo() {
   const [local, setLocal] = useState('')
   const [caixa, setCaixa] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const [auto, setAuto] = useState('BSA')
+  const [vagas, setVagas] = useState('')
   const b = tipo === 'bolao'
 
   const criar = async () => {
@@ -29,8 +31,8 @@ export default function CriarGrupo() {
     setSalvando(true)
     const base = { tipo, nome: nome.trim(), criador: session!.user.id }
     const extra = b
-      ? { campeonato: camp, pontos_exato: Math.max(1, Math.round(num(exato))) || 10, pontos_vencedor: Math.max(0, Math.round(num(venc))) }
-      : { dia_semana: dia, horario: hora, local: local.trim() || null, caixinha: caixa ? num(caixa) : null }
+      ? { campeonato: auto ? COMPETICOES.find((c) => c.code === auto)?.nome : 'Personalizado', auto_comp: auto || null, pontos_exato: Math.max(1, Math.round(num(exato))) || 10, pontos_vencedor: Math.max(0, Math.round(num(venc))) }
+      : { dia_semana: dia, horario: hora, local: local.trim() || null, caixinha: caixa ? num(caixa) : null, vagas: vagas ? Math.min(60, Math.max(2, Math.round(num(vagas)))) : null }
     const { data, error } = await supabase.from('groups').insert({ ...base, ...extra }).select('id').single()
     setSalvando(false)
     if (error || !data) return toast(errMsg(error), true)
@@ -55,13 +57,16 @@ export default function CriarGrupo() {
         <label className="field">NOME DO GRUPO<input className="input" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={b ? 'Ex.: Bolão da Firma' : 'Ex.: Pelada de Quinta'} maxLength={60} /></label>
         {b ? (
           <>
-            <span className="label">Campeonato</span>
-            <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{CAMPS.map((c) => <button key={c} className={'chip' + (c === camp ? ' on' : '')} onClick={() => setCamp(c)}>{c}</button>)}</div>
+            <span className="label">Jogos do bolão</span>
+            <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+              {COMPETICOES.map((c) => <button key={c.code} className={'chip' + (c.code === auto ? ' lime' : '')} onClick={() => setAuto(c.code)}>{c.nome}</button>)}
+              <button className={'chip' + (!auto ? ' on' : '')} onClick={() => setAuto('')}>Personalizado (eu cadastro)</button>
+            </div>
+            <p className="muted small" style={{ margin: 0 }}>{auto ? 'Os jogos e os placares entram sozinhos, atualizados algumas vezes por dia. Você ainda pode cadastrar jogos extras.' : 'Você (admin) cadastra os jogos e lança os resultados.'}</p>
             <div className="grid2">
               <label className="field">PONTOS · PLACAR EXATO<input className="input" inputMode="numeric" value={exato} onChange={(e) => setExato(e.target.value)} /></label>
               <label className="field">PONTOS · VENCEDOR<input className="input" inputMode="numeric" value={venc} onChange={(e) => setVenc(e.target.value)} /></label>
             </div>
-            <p className="muted small" style={{ margin: 0 }}>Você (admin) cadastra os jogos e lança os resultados. Os pontos são calculados sozinhos.</p>
           </>
         ) : (
           <>
@@ -71,6 +76,7 @@ export default function CriarGrupo() {
               <label className="field">HORÁRIO<input className="input" type="time" value={hora} onChange={(e) => setHora(e.target.value)} /></label>
               <label className="field">CAIXINHA (R$)<input className="input" inputMode="decimal" value={caixa} onChange={(e) => setCaixa(e.target.value)} placeholder="15,00" /></label>
             </div>
+            <label className="field">VAGAS POR PELADA (OPCIONAL)<input className="input" inputMode="numeric" value={vagas} onChange={(e) => setVagas(e.target.value)} placeholder="Ex.: 14 (quem passar vai para a lista de espera)" /></label>
             <label className="field">LOCAL<input className="input" value={local} onChange={(e) => setLocal(e.target.value)} placeholder="Nome da quadra" /></label>
           </>
         )}

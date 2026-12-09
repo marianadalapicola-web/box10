@@ -4,11 +4,16 @@ import { useApp } from '../lib/app'
 import { CONFIG, linkPublico, nativo } from '../lib/config'
 import { useLoad } from '../lib/hooks'
 import { supabase, errMsg } from '../lib/supabase'
-import { dataCurta, diaHora, reais } from '../lib/format'
+import { diaHora } from '../lib/format'
+import { nomeCompeticao } from '../lib/competicoes'
+import { cardRanking } from '../lib/cards'
+import { compartilharImagem } from '../lib/compartilhar'
+import PeladaView from './PeladaView'
+import Resenha from '../components/Resenha'
 import { tocar } from '../lib/sound'
 import { Icon, Shield } from '../components/Icon'
 import { Avatar, Loading } from '../components/ui'
-import type { Attendance, Group, Match, Member, PeladaEvent, Prediction, Profile } from '../lib/types'
+import type { Group, Match, Member, Prediction } from '../lib/types'
 
 type Rank = { user_id: string; nome: string; avatar_url: string | null; pontos?: number; exatos?: number; acertos?: number; gols?: number; presencas?: number }
 
@@ -23,7 +28,7 @@ export default function Grupo() {
     const { data: g, error } = await supabase.from('groups').select('*').eq('id', id!).maybeSingle()
     if (error) throw error
     if (!g) return null
-    const { data: ms } = await supabase.from('group_members').select('group_id, user_id, papel, profiles(*)').eq('group_id', id!)
+    const { data: ms } = await supabase.from('group_members').select('group_id, user_id, papel, nivel, profiles(*)').eq('group_id', id!)
     return { g: g as Group, membros: (ms || []) as unknown as Member[] }
   }, [id])
 
@@ -73,7 +78,9 @@ export default function Grupo() {
           </div>
         )}
 
-        {g.tipo === 'bolao' ? <Bolao g={g} admin={admin} uid={uid} /> : <Pelada g={g} admin={admin} uid={uid} membros={membros} />}
+        {g.tipo === 'bolao' ? <Bolao g={g} admin={admin} uid={uid} /> : <PeladaView g={g} admin={admin} uid={uid} membros={membros} recarregar={q.reload} />}
+
+        <Resenha groupId={g.id} uid={uid} admin={admin} membros={membros} />
 
         <div className="card col" style={{ gap: 10 }}>
           <div className="between"><b>Membros</b><button className="btn small" style={{ height: 30 }} onClick={compartilhar}><Icon name="share" size={14} />Convidar</button></div>
@@ -154,8 +161,16 @@ function Bolao({ g, admin, uid }: { g: Group; admin: boolean; uid: string }) {
   }
   const apagarJogo = async (j: Match) => { if (await confirmar({ titulo: `Apagar ${j.casa} x ${j.fora}?`, texto: 'Os palpites desse jogo também serão apagados.', sim: 'Apagar', perigo: true })) { await supabase.from('matches').delete().eq('id', j.id); q.reload() } }
 
+  const compartilhar = async () => {
+    try {
+      const img = await cardRanking({ etiqueta: `BOLÃO · ${(g.campeonato || 'RANKING').toUpperCase()}`, titulo: g.nome, sub: 'Ranking', linhas: rank.slice(0, 6).map((r, i) => ({ pos: i + 1, nome: r.nome, valor: `${Number(r.pontos)} PTS`, eu: r.user_id === uid })) })
+      await compartilharImagem(img, 'box10-ranking', `Ranking do ${g.nome} no Box 10`)
+    } catch (e) { toast(errMsg(e), true) }
+  }
+
   return (
     <>
+      {g.auto_comp && <div className="card tight row" style={{ gap: 10, background: 'var(--card-2)', border: '1px solid var(--line)' }}><span className="icon-btn lime" style={{ width: 36, height: 36 }}><Icon name="rotate24" size={16} /></span><span className="col" style={{ gap: 1 }}><b style={{ fontSize: 13 }}>Jogos automáticos · {nomeCompeticao(g.auto_comp)}</b><span className="muted" style={{ fontSize: 11 }}>Jogos e placares entram sozinhos, algumas vezes por dia</span></span></div>}
       <div className="between">
         <span className="display" style={{ fontSize: 22 }}>PALPITES</span>
         <Link to={`/grupo/${g.id}/tabela`} style={{ fontSize: 12, fontWeight: 800, padding: '10px 0' }}>TABELA ↗</Link>
@@ -197,7 +212,8 @@ function Bolao({ g, admin, uid }: { g: Group; admin: boolean; uid: string }) {
       ) : <button className="btn outline block" onClick={() => setNovoJogo(true)}><Icon name="plus" size={18} />Cadastrar jogo</button>)}
 
       <div className="card col" style={{ gap: 12 }}>
-        <div className="between"><span className="display" style={{ fontSize: 18 }}>TOP 5 DO GRUPO</span><span className="muted small" style={{ fontWeight: 700 }}>{g.pontos_exato} pts placar · {g.pontos_vencedor} vencedor</span></div>
+        <div className="between"><span className="display" style={{ fontSize: 18 }}>TOP 5 DO GRUPO</span><button className="btn small" style={{ height: 32 }} onClick={compartilhar}><Icon name="share" size={14} />Compartilhar</button></div>
+        <span className="muted small" style={{ fontWeight: 700, marginTop: -6 }}>{g.pontos_exato} pts placar exato · {g.pontos_vencedor} pts vencedor</span>
         <div className="between">
           {rank.slice(0, 5).map((r, i) => (
             <span key={r.user_id} className="col" style={{ alignItems: 'center', gap: 4 }}>
@@ -239,133 +255,6 @@ function Bolao({ g, admin, uid }: { g: Group; admin: boolean; uid: string }) {
           </div>
         )
       })}
-    </>
-  )
-}
-
-/* ============================== PELADA ============================== */
-
-function Pelada({ g, admin, uid, membros }: { g: Group; admin: boolean; uid: string; membros: Member[] }) {
-  const { toast, refreshProfile } = useApp()
-  const q = useLoad(async () => {
-    const { data: ev } = await supabase.from('pelada_events').select('*').eq('group_id', g.id).order('data', { ascending: false }).limit(1)
-    const e = (ev?.[0] || null) as PeladaEvent | null
-    const { data: at } = e ? await supabase.from('pelada_attendance').select('*').eq('event_id', e.id) : { data: [] }
-    const { data: r } = await supabase.rpc('ranking_pelada', { g: g.id })
-    return { e, at: (at || []) as Attendance[], rank: (r || []) as Rank[] }
-  }, [g.id])
-
-  if (!q.data) return <Loading />
-  const { e, at, rank } = q.data
-  const perfil = (id: string) => membros.find((m) => m.user_id === id)?.profiles as Profile | undefined
-  const vao = at.filter((a) => a.status === 'vou')
-  const minha = at.find((a) => a.user_id === uid)
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0)
-  const passou = e ? new Date(e.data + 'T23:59:59') < hoje : true
-  const pagos = vao.filter((a) => a.pago).length
-
-  const presenca = async (status: 'vou' | 'nao') => {
-    if (!e) return
-    const { error } = minha
-      ? await supabase.from('pelada_attendance').update({ status }).eq('event_id', e.id).eq('user_id', uid)
-      : await supabase.from('pelada_attendance').insert({ event_id: e.id, user_id: uid, status })
-    if (error) return toast(errMsg(error), true)
-    if (status === 'vou') { tocar('apito'); toast('Confirmado! +15 XP') }
-    q.reload(); refreshProfile()
-  }
-  const sortear = async () => {
-    if (!e || vao.length < 2) return toast('Precisa de pelo menos 2 confirmados', true)
-    const ids = vao.map((a) => a.user_id)
-    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]] }
-    const sorteio = { a: ids.filter((_, i) => i % 2 === 0), b: ids.filter((_, i) => i % 2 === 1) }
-    const { error } = await supabase.from('pelada_events').update({ sorteio }).eq('id', e.id)
-    if (error) return toast(errMsg(error), true)
-    tocar('torcida'); q.reload()
-  }
-  const atualizar = async (a: Attendance, campos: Partial<Attendance>) => {
-    const { error } = await supabase.from('pelada_attendance').update(campos).eq('event_id', a.event_id).eq('user_id', a.user_id)
-    if (error) return toast(errMsg(error), true)
-    q.reload()
-  }
-  const novaPelada = async () => {
-    const dias = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
-    const alvo = dias.indexOf((g.dia_semana || '').toUpperCase())
-    const d = new Date(); d.setHours(12, 0, 0, 0)
-    if (alvo >= 0) d.setDate(d.getDate() + ((alvo - d.getDay() + 7) % 7))
-    const iso = d.toISOString().slice(0, 10)
-    const { error } = await supabase.from('pelada_events').insert({ group_id: g.id, data: iso })
-    if (error) return toast(errMsg(error), true)
-    q.reload()
-  }
-
-  const time = (nome: string, ids: string[], cor: string) => (
-    <div className="card tight col" style={{ gap: 6 }}>
-      <span className="display" style={{ fontSize: 18, color: cor }}>{nome}</span>
-      {ids.map((id, i) => (
-        <span key={id} className="row" style={{ gap: 8, fontSize: 13, fontWeight: 600 }}>
-          <span style={{ width: 20, height: 20, borderRadius: '50%', background: cor, color: 'var(--bg)', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
-          {(perfil(id)?.nome || '?').split(' ')[0]}
-        </span>
-      ))}
-    </div>
-  )
-
-  return (
-    <>
-      <div className="grid3">
-        <div className="card light" style={{ padding: 10, borderRadius: 16, clipPath: 'polygon(0 0, 100% 0, 100% 80%, 82% 100%, 0 100%)' }}><div className="display" style={{ fontSize: 30 }}>{vao.length}</div><div style={{ fontSize: 11, fontWeight: 800 }}>CONFIRMADOS</div></div>
-        <div className="card lime-bg dots" style={{ padding: 10, borderRadius: 16, clipPath: 'polygon(0 0, 100% 0, 100% 80%, 82% 100%, 0 100%)' }}><div className="display" style={{ fontSize: 24, lineHeight: 1.25 }}>{g.caixinha ? reais(Number(g.caixinha)) : '—'}</div><div style={{ fontSize: 11, fontWeight: 800 }}>CAIXINHA · {pagos} PAGOS</div></div>
-        <div className="card light" style={{ padding: 10, borderRadius: 16, clipPath: 'polygon(0 0, 100% 0, 100% 80%, 82% 100%, 0 100%)' }}><div className="display" style={{ fontSize: 24, lineHeight: 1.25 }}>{e ? dataCurta(e.data).toUpperCase() : '—'}</div><div style={{ fontSize: 11, fontWeight: 800 }}>{g.horario || 'DATA'}</div></div>
-      </div>
-      {g.local && <span className="muted small">Local: {g.local}</span>}
-
-      {e && !passou && (
-        <div className="row">
-          <button className="btn display" style={{ flex: 1, height: 50, background: minha?.status === 'vou' ? 'var(--lime)' : 'var(--card)', color: minha?.status === 'vou' ? 'var(--bg)' : 'var(--text)' }} onClick={() => presenca(minha?.status === 'vou' ? 'nao' : 'vou')}>{minha?.status === 'vou' ? 'EU VOU ✓' : 'CONFIRMAR'}</button>
-          {admin && <button className="btn light display" style={{ flex: 1, height: 50 }} onClick={sortear}><Icon name="shuffle" size={18} />SORTEAR</button>}
-        </div>
-      )}
-      {admin && passou && <button className="btn lime display block" onClick={novaPelada}>MARCAR A PRÓXIMA PELADA ↗</button>}
-      {!admin && passou && <div className="empty">A última pelada já passou. O admin marca a próxima.</div>}
-
-      {e?.sorteio && <div className="grid2">{time('TIME A', e.sorteio.a, 'var(--lime)')}{time('TIME B', e.sorteio.b, 'var(--text)')}</div>}
-
-      <div className="card col" style={{ gap: 8 }}>
-        <div className="between"><b>Confirmados</b>{admin && <span className="muted small">toque para marcar pago e gols</span>}</div>
-        {!vao.length && <span className="muted small">Ninguém confirmou ainda.</span>}
-        {vao.map((a) => {
-          const p = perfil(a.user_id)
-          return (
-            <div key={a.user_id} className="row">
-              <Avatar nome={p?.nome || '?'} url={p?.avatar_url} size={34} />
-              <span className="grow" style={{ fontWeight: 600, fontSize: 14 }}>{p?.nome?.split(' ')[0]}</span>
-              {admin ? (
-                <>
-                  <button className={'chip' + (a.pago ? ' lime' : '')} style={{ height: 32 }} onClick={() => atualizar(a, { pago: !a.pago })}>{a.pago ? 'Pago' : 'Pagar'}</button>
-                  <button className="icon-btn ghost" style={{ width: 32, height: 32 }} aria-label="Menos um gol" onClick={() => atualizar(a, { gols: Math.max(0, a.gols - 1) })}>−</button>
-                  <span className="display" style={{ minWidth: 22, textAlign: 'center' }}>{a.gols}</span>
-                  <button className="icon-btn lime" style={{ width: 32, height: 32 }} aria-label="Mais um gol" onClick={() => { tocar('torcida'); atualizar(a, { gols: a.gols + 1 }) }}>+</button>
-                </>
-              ) : (
-                <span className="muted small">{a.pago ? 'pago · ' : ''}{a.gols} gol{a.gols === 1 ? '' : 's'}</span>
-              )}
-            </div>
-          )
-        })}
-      </div>
-
-      <div className="card col" style={{ gap: 8 }}>
-        <span className="display" style={{ fontSize: 18 }}>ARTILHARIA</span>
-        {rank.slice(0, 5).map((r, i) => (
-          <div key={r.user_id} className="row">
-            <span className="display" style={{ width: 24, color: i < 3 ? 'var(--lime)' : 'var(--muted)', fontSize: 18 }}>{i + 1}</span>
-            <Avatar nome={r.nome} url={r.avatar_url} size={30} />
-            <span className="grow" style={{ fontWeight: 600, fontSize: 14 }}>{r.nome.split(' ')[0]}{r.user_id === uid ? ' (você)' : ''}</span>
-            <span className="muted small">{Number(r.presencas)} {Number(r.presencas) === 1 ? 'jogo' : 'jogos'}</span>
-            <span className="display" style={{ fontSize: 18, minWidth: 34, textAlign: 'right' }}>{Number(r.gols)}</span>
-          </div>
-        ))}
-      </div>
     </>
   )
 }

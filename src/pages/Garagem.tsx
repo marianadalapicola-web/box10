@@ -7,6 +7,9 @@ import { situacao } from '../lib/manut'
 import { dec, int, num } from '../lib/format'
 import { tocar } from '../lib/sound'
 import { apagarVeiculo } from '../lib/veiculo'
+import { cardCarro } from '../lib/cards'
+import { compartilharImagem } from '../lib/compartilhar'
+import { urlFoto } from '../lib/fotos'
 import { Icon } from '../components/Icon'
 import { Foto, Loading, TopBar } from '../components/ui'
 import { CORES } from '../lib/cores'
@@ -61,6 +64,18 @@ export default function Garagem() {
     try { await apagarVeiculo(v) } catch (e) { return toast(errMsg(e), true) }
     toast('Veículo apagado')
     g.reload()
+  }
+  const compartilhar = async () => {
+    try {
+      const foto = await urlFoto(v.capa_path)
+      const dados = [
+        { k: 'Potência', v: v.potencia_cv ? `${int(v.potencia_cv)} CV` : '—' },
+        { k: 'Consumo', v: media ? `${dec(media)} KM/L` : '—' },
+        { k: v.ano ? 'Ano' : 'Rodagem', v: v.ano || `${int(v.odometro_km)} KM` },
+      ]
+      const img = await cardCarro({ tipo: carro ? 'Carro' : 'Moto', nome: v.nome, modelo: v.modelo || '', foto, dados })
+      await compartilharImagem(img, 'box10-garagem', `Minha garagem no Box 10: ${v.nome}`)
+    } catch (e) { toast(errMsg(e), true) }
   }
   const salvarKm = async () => {
     const km = Math.round(num(editKm || ''))
@@ -159,10 +174,18 @@ export default function Garagem() {
         </Link>
       </div>
 
-      <Link to="/garagem/comparar" className="card outline hatch between" style={{ color: 'var(--text)' }}>
-        <span className="col" style={{ gap: 2 }}><span style={{ fontWeight: 700 }}>Comparar com os amigos</span><span className="muted small">Ficha técnica lado a lado</span></span>
-        <span className="display lime" style={{ fontSize: 18 }}>VS ↗</span>
-      </Link>
+      <div className="grid2">
+        <Link to="/garagem/gastos" className="card light" style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: 14, borderRadius: 22, color: 'var(--bg)' }}>
+          <span className="display" style={{ fontSize: 22 }}>GASTOS ↗</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#4a4a4f' }}>Quanto o {v.tipo === 'carro' ? 'carro' : 'moto'} custa por mês</span>
+        </Link>
+        <Link to="/garagem/comparar" className="card outline hatch" style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: 14, borderRadius: 22, color: 'var(--text)' }}>
+          <span className="display lime" style={{ fontSize: 22 }}>VS ↗</span>
+          <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>Comparar com os amigos</span>
+        </Link>
+      </div>
+
+      <button className="btn outline block" onClick={compartilhar}><Icon name="share" size={18} />Compartilhar meu {carro ? 'carro' : 'moto'}</button>
 
       <div className="row" style={{ gap: 8 }}>
         <Link to="/garagem/ficha" className="btn small" style={{ flex: 1 }}><Icon name="edit" size={16} />Editar ficha</Link>
