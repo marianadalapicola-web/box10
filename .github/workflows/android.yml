@@ -60,6 +60,7 @@ jobs:
           for APP in futebol garagem; do
             if [ "$APP" = futebol ]; then export APP_ID=br.com.box10.app APP_NAME="Box 10 Futebol"
             else export APP_ID=br.com.box10.garagem APP_NAME="Box 10 Garagem"; fi
+            cp -r icones/$APP/android/res/. android/app/src/main/res/
             VITE_APP=$APP npm run build:app
             npx cap sync android
             (cd android && ./gradlew --no-daemon clean assembleRelease bundleRelease)

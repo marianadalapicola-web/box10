@@ -1,3 +1,4 @@
+import { GARAGEM } from '../lib/qual'
 type P = { name: string; size?: number; color?: string; stroke?: number }
 
 const paths: Record<string, string> = {
@@ -51,6 +52,6 @@ export function Shield({ fill = '#f4f4f2', stripe = '#0b0b0c', size = 34, vertic
 
 export function Logo({ size = 32 }: { size?: number }) {
   return (
-    <span style={{ width: size, height: size, borderRadius: size * 0.28, background: 'var(--lime)', color: 'var(--bg)', fontFamily: 'var(--display)', fontSize: size * 0.53, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>10</span>
+    <span style={{ width: size, height: size, borderRadius: size * 0.28, background: 'var(--lime)', color: 'var(--bg)', fontFamily: 'var(--display)', fontSize: size * 0.4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{GARAGEM ? 'G10' : 'F10'}</span>
   )
 }

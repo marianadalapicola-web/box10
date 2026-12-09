@@ -37,6 +37,8 @@
       .app { border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 14px; min-height: 250px; }
       .app.g { background: repeating-linear-gradient(135deg, #1b1b1e 0 10px, #161618 10px 20px); border: 1px solid var(--line); }
       .app.f { background: var(--lime); color: var(--bg); background-image: radial-gradient(rgba(11,11,12,.14) 1.4px, transparent 1.6px); background-size: 14px 14px; }
+      .app .ico { width: 64px; height: 64px; border-radius: 16px; }
+      .app.f .ico { box-shadow: 0 0 0 2px rgba(11,11,12,.85); }
       .app .tag { font-size: 12px; font-weight: 800; letter-spacing: 2px; }
       .app.g .tag { color: var(--lime); }
       .app h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; margin: 0; line-height: 1; }
@@ -62,21 +64,23 @@
 
       <div class="apps">
         <section class="app g">
+          <img class="ico" src="./garagem/icons/icon-192.png" alt="Ícone G10" width="64" height="64" />
           <span class="tag">CARROS E MOTOS</span>
           <h2>BOX 10 GARAGEM</h2>
           <ul><li>Garagem em 3D</li><li>Manutenção</li><li>Combustível</li><li>Gastos</li><li>Comparador</li></ul>
           <div class="botoes">
             <a class="btn um" href="./garagem/">Abrir ↗</a>
-            <a class="btn dois" id="apk-garagem" href="#">Baixar p/ Android</a>
+            <a class="btn dois" id="apk-garagem" href="#">Android ↓</a>
           </div>
         </section>
         <section class="app f">
+          <img class="ico" src="./futebol/icons/icon-192.png" alt="Ícone F10" width="64" height="64" />
           <span class="tag">BOLÃO E PELADA</span>
           <h2>BOX 10 FUTEBOL</h2>
           <ul><li>Bolão com jogos automáticos</li><li>Pelada</li><li>Escalação no campo</li><li>Ranking</li></ul>
           <div class="botoes">
             <a class="btn um" href="./futebol/">Abrir ↗</a>
-            <a class="btn dois" id="apk-futebol" href="#">Baixar p/ Android</a>
+            <a class="btn dois" id="apk-futebol" href="#">Android ↓</a>
           </div>
         </section>
       </div>

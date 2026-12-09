@@ -8,6 +8,8 @@ rmSync('dist-site', { recursive: true, force: true })
 run('npx tsc -b')
 for (const app of ['garagem', 'futebol']) {
   run(`npx vite build --outDir dist-site/${app} --emptyOutDir`, { VITE_APP: app })
+  // ícone próprio de cada app (G10 / F10)
+  cpSync(`icones/${app}/web`, `dist-site/${app}/icons`, { recursive: true })
 }
 mkdirSync('dist-site/icons', { recursive: true })
 cpSync('public/icons', 'dist-site/icons', { recursive: true })
