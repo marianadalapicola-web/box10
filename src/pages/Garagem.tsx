@@ -10,6 +10,7 @@ import { apagarVeiculo } from '../lib/veiculo'
 import { cardCarro } from '../lib/cards'
 import { compartilharImagem } from '../lib/compartilhar'
 import { urlFoto } from '../lib/fotos'
+import Contador from '../components/Contador'
 import { Icon } from '../components/Icon'
 import { Foto, Loading, TopBar } from '../components/ui'
 import { CORES } from '../lib/cores'
@@ -157,7 +158,7 @@ export default function Garagem() {
         {editKm === null ? (
           <button className="card tight col" style={{ gap: 4, border: 0, textAlign: 'left', cursor: 'pointer' }} onClick={() => setEditKm(String(v.odometro_km || ''))}>
             <span className="muted" style={{ fontSize: 11 }}>Rodagem ✎</span>
-            <span style={{ fontSize: 16, fontWeight: 700 }}>{int(v.odometro_km)} km</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}><Contador valor={v.odometro_km} /> km</span>
           </button>
         ) : (
           <div className="card tight col" style={{ gap: 4 }}>

@@ -7,17 +7,17 @@ import { Icon } from '../components/Icon'
 import { Loading } from '../components/ui'
 import type { Group, Match } from '../lib/types'
 
-type Linha = { nome: string; p: number; j: number; v: number; sg: number; gp: number }
+type Linha = { nome: string; p: number; j: number; v: number; sg: number; gp: number; forma: ('v' | 'e' | 'd')[] }
 
 function classificacao(jogos: Match[]): Linha[] {
   const t = new Map<string, Linha>()
-  const get = (n: string) => { const k = n.trim(); if (!t.has(k)) t.set(k, { nome: k, p: 0, j: 0, v: 0, sg: 0, gp: 0 }); return t.get(k)! }
+  const get = (n: string) => { const k = n.trim(); if (!t.has(k)) t.set(k, { nome: k, p: 0, j: 0, v: 0, sg: 0, gp: 0, forma: [] }); return t.get(k)! }
   jogos.forEach((m) => {
     const a = get(m.casa), b = get(m.fora)
     if (m.gols_casa == null || m.gols_fora == null) return
     a.j++; b.j++; a.gp += m.gols_casa; b.gp += m.gols_fora
     a.sg += m.gols_casa - m.gols_fora; b.sg += m.gols_fora - m.gols_casa
-    if (m.gols_casa > m.gols_fora) { a.p += 3; a.v++ } else if (m.gols_casa < m.gols_fora) { b.p += 3; b.v++ } else { a.p++; b.p++ }
+    if (m.gols_casa > m.gols_fora) { a.p += 3; a.v++; a.forma.push('v'); b.forma.push('d') } else if (m.gols_casa < m.gols_fora) { b.p += 3; b.v++; b.forma.push('v'); a.forma.push('d') } else { a.p++; b.p++; a.forma.push('e'); b.forma.push('e') }
   })
   return [...t.values()].sort((x, y) => y.p - x.p || y.v - x.v || y.sg - x.sg || y.gp - x.gp || x.nome.localeCompare(y.nome))
 }
@@ -61,13 +61,16 @@ export default function Tabela() {
             {linhas.map((l, i) => (
               <div key={l.nome} className="table-row" style={{ background: i % 2 ? 'var(--card-2)' : 'var(--card)' }}>
                 <span className="display" style={{ fontSize: 17, color: i < 4 ? 'var(--lime)' : 'var(--muted-2)' }}>{i + 1}</span>
-                <span style={{ fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.nome}</span>
+                <span className="col" style={{ gap: 3, minWidth: 0 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.nome}</span>
+                  {!!l.forma.length && <span className="row" style={{ gap: 3 }} aria-label="Últimos jogos">{l.forma.slice(-5).map((f, k) => <span key={k} title={f === 'v' ? 'Vitória' : f === 'e' ? 'Empate' : 'Derrota'} style={{ width: 8, height: 8, borderRadius: 2, background: f === 'v' ? 'var(--lime)' : f === 'e' ? '#8e8e93' : '#4a4a4f' }} />)}</span>}
+                </span>
                 <span style={{ textAlign: 'right', fontWeight: 800 }}>{l.p}</span>
                 <span style={{ textAlign: 'right', fontSize: 13, opacity: 0.8 }}>{l.j}</span>
                 <span style={{ textAlign: 'right', fontSize: 13, opacity: 0.8 }}>{l.sg > 0 ? '+' + l.sg : l.sg}</span>
               </div>
             ))}
-            <span className="muted small" style={{ padding: '6px 10px 0' }}>Calculada com os resultados lançados no bolão.</span>
+            <span className="muted small row" style={{ padding: '6px 10px 0', gap: 12, flexWrap: 'wrap' }}><span>Calculada com os resultados do bolão.</span><span className="row" style={{ gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: 'var(--lime)' }} />vitória</span><span className="row" style={{ gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#8e8e93' }} />empate</span><span className="row" style={{ gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#4a4a4f' }} />derrota</span></span>
           </div>
         ) : <div className="empty">A tabela aparece quando o admin lançar os primeiros resultados.</div>)}
 

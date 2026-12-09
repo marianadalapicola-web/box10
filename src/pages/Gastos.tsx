@@ -6,6 +6,7 @@ import { supabase, errMsg } from '../lib/supabase'
 import { dataCurta, hojeISO, num, reais } from '../lib/format'
 import { Icon } from '../components/Icon'
 import { Loading, TopBar } from '../components/ui'
+import Contador from '../components/Contador'
 import type { Expense, FuelLog } from '../lib/types'
 
 export const CATEGORIAS: { id: string; nome: string }[] = [
@@ -79,14 +80,14 @@ export default function Gastos() {
         <div className="between" style={{ alignItems: 'baseline' }}>
           <span className="col" style={{ gap: 2 }}>
             <span style={{ fontSize: 12, fontWeight: 800, color: '#4a4a4f' }}>ESTE MÊS · {v.nome.toUpperCase()}</span>
-            <span style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1 }}>{reais(esteMes.comb + esteMes.outros)}</span>
+            <span style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1 }}><Contador valor={esteMes.comb + esteMes.outros} formatar={reais} /></span>
           </span>
           <span className="col" style={{ gap: 2, alignItems: 'flex-end' }}>
             <span style={{ fontSize: 11, fontWeight: 800, color: '#4a4a4f' }}>CUSTO POR KM</span>
             <span className="display" style={{ fontSize: 26 }}>{km6 > 0 ? reais(total6 / km6) : '—'}</span>
           </span>
         </div>
-        <div className="row" style={{ alignItems: 'flex-end', gap: 8, height: 120 }}>
+        <div className="row colunas" style={{ alignItems: 'flex-end', gap: 8, height: 120 }}>
           {porMes.map((p, i) => (
             <div key={p.m} className="col" style={{ flex: 1, gap: 4, alignItems: 'stretch', height: '100%', justifyContent: 'flex-end' }}>
               <span style={{ height: `${(p.outros / maior) * 92}px`, background: i === 5 ? '#0b0b0c' : '#6a6a70', borderRadius: '6px 6px 0 0', minHeight: p.outros ? 3 : 0 }} title={`Outros ${reais(p.outros)}`} />

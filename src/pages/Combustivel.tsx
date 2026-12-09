@@ -7,6 +7,7 @@ import { dataCurta, dec, hojeISO, num, reais } from '../lib/format'
 import { tocar } from '../lib/sound'
 import { Icon } from '../components/Icon'
 import { Loading, Switch, Ticks, TopBar } from '../components/ui'
+import Contador from '../components/Contador'
 import type { Combustivel as Tipo, FuelLog } from '../lib/types'
 
 const TIPOS: { id: Tipo; nome: string }[] = [{ id: 'gasolina', nome: 'Gasolina' }, { id: 'etanol', nome: 'Etanol' }, { id: 'diesel', nome: 'Diesel' }, { id: 'gnv', nome: 'GNV' }]
@@ -71,7 +72,7 @@ export default function Combustivel() {
       <div className="card col" style={{ gap: 12 }}>
         <div className="between"><span style={{ fontSize: 20, fontWeight: 700 }}>Consumo médio</span><span className="muted small">últimos {ult.length || 3} tanques</span></div>
         <div className="row" style={{ alignItems: 'baseline', gap: 6 }}>
-          <span className="lime" style={{ fontSize: 48, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1 }}>{media ? dec(media) : '—'}</span>
+          <span className="lime" style={{ fontSize: 48, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1 }}>{media ? <Contador valor={media} formatar={(n) => dec(n)} /> : '—'}</span>
           <span className="muted" style={{ fontSize: 16, fontWeight: 600 }}>km/L</span>
         </div>
         <Ticks total={30} pos={media ? (media - min) / (max - min) : 0} height={26} />

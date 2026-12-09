@@ -80,6 +80,11 @@ export function Loading() {
   return <div className="loading-screen"><div className="spinner" aria-label="Carregando" /></div>
 }
 
+// Blocos cinzas que brilham enquanto os dados carregam
+export function Esqueleto({ linhas = 3, altura = 80 }: { linhas?: number; altura?: number }) {
+  return <div className="col" style={{ gap: 12 }} aria-label="Carregando">{Array.from({ length: linhas }, (_, i) => <div key={i} className="esqueleto" style={{ height: altura }} />)}</div>
+}
+
 export function ArrowCircle({ dark }: { dark?: boolean }) {
   return (
     <span className="icon-btn" style={{ width: 40, height: 40, background: dark ? 'var(--bg)' : 'var(--chip)', color: dark ? 'var(--lime)' : 'var(--text)' }}>

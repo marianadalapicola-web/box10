@@ -8,10 +8,19 @@ import { int } from '../lib/format'
 import { setSom, tocar } from '../lib/sound'
 import { prepararFotoPerfil } from '../lib/imagem'
 import { cardNivel } from '../lib/cards'
+import Contador from '../components/Contador'
 import { compartilharImagem } from '../lib/compartilhar'
 import { Icon } from '../components/Icon'
 import { Avatar, Switch, Ticks } from '../components/ui'
 import type { Group, Profile } from '../lib/types'
+
+const MOTIVO: Record<string, { nome: string; icon: string }> = {
+  palpite: { nome: 'Palpite enviado', icon: 'trophy' },
+  placar_exato: { nome: 'Placar exato!', icon: 'trophy' },
+  abastecimento: { nome: 'Abastecimento registrado', icon: 'fuel' },
+  manutencao: { nome: 'Manutenção em dia', icon: 'wrench' },
+  presenca: { nome: 'Presença na pelada', icon: 'ball' },
+}
 
 export default function Perfil() {
   const { profile, session, refreshProfile, toast } = useApp()
@@ -67,6 +76,10 @@ export default function Perfil() {
     return (data || []) as Pick<Profile, 'id' | 'nome' | 'avatar_url' | 'xp'>[]
   }, [uid, profile?.xp])
   const [verTodos, setVerTodos] = useState(false)
+  const historico = useLoad(async () => {
+    const { data } = await supabase.from('xp_events').select('id, motivo, pontos, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(12)
+    return (data || []) as { id: number; motivo: string; pontos: number; created_at: string }[]
+  }, [uid, profile?.xp])
 
   const compartilhar = async () => {
     try {
@@ -118,7 +131,8 @@ export default function Perfil() {
         <span className="display" style={{ position: 'absolute', right: 10, top: -18, fontSize: 150, color: '#232326' }} aria-hidden="true">{String(n.nivel).padStart(2, '0')}</span>
         <span className="display" style={{ fontSize: 42, position: 'relative' }}>NÍVEL <span className="lime">{n.nivel}</span></span>
         <div style={{ position: 'relative' }}><Ticks total={30} pos={n.progresso} height={36} /></div>
-        <div className="between small" style={{ fontWeight: 700, position: 'relative' }}><span className="lime">{int(profile?.xp || 0)} XP</span><span className="muted">faltam {int(n.falta)} para o nível {n.nivel + 1}</span></div>
+        <div className="between small" style={{ fontWeight: 700, position: 'relative' }}><span className="lime"><Contador valor={profile?.xp || 0} /> XP</span><span className="muted">faltam {int(n.falta)} para o nível {n.nivel + 1}</span></div>
+        <div className="bar" style={{ position: 'relative' }}><span style={{ width: `${Math.round(n.progresso * 100)}%` }} /></div>
         <button className="btn small" style={{ position: 'relative', alignSelf: 'flex-start', height: 34 }} onClick={compartilhar}><Icon name="share" size={14} />Compartilhar meu nível</button>
       </div>
 
@@ -149,6 +163,21 @@ export default function Perfil() {
           ))}
           {!verTodos && geral.data.findIndex((p) => p.id === uid) >= 5 && <span className="muted small">Você está em {geral.data.findIndex((p) => p.id === uid) + 1}º</span>}
           {geral.data.length > 5 && <button className="btn small" onClick={() => setVerTodos(!verTodos)}>{verTodos ? 'Mostrar menos' : `Ver todos (${geral.data.length})`}</button>}
+        </div>
+      )}
+
+      {!!historico.data?.length && (
+        <div className="card col" style={{ gap: 8 }}>
+          <b>Últimos pontos ganhos</b>
+          {historico.data.map((h) => (
+            <div key={h.id} className="between" style={{ fontSize: 13 }}>
+              <span className="row" style={{ gap: 10 }}>
+                <span className="icon-btn" style={{ width: 30, height: 30, background: 'var(--chip)', color: 'var(--lime)' }}><Icon name={MOTIVO[h.motivo]?.icon || 'check'} size={14} /></span>
+                <span className="col" style={{ gap: 0 }}><span style={{ fontWeight: 600 }}>{MOTIVO[h.motivo]?.nome || h.motivo}</span><span className="muted" style={{ fontSize: 11 }}>{new Date(h.created_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '')}</span></span>
+              </span>
+              <b className="lime">+{h.pontos} XP</b>
+            </div>
+          ))}
         </div>
       )}
 

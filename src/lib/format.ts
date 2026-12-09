@@ -6,6 +6,7 @@ export const dec = (n: number, d = 1) => n.toLocaleString('pt-BR', { minimumFrac
 export const int = (n: number) => Math.round(n).toLocaleString('pt-BR')
 export const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const dataCurta = (iso: string) => new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
+export const mesCurto = (iso: string) => new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase()
 export const diaHora = (iso: string) => {
   const d = new Date(iso)
   const dia = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).replace(/\./g, '').toUpperCase()

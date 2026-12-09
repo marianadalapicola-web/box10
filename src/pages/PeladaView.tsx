@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { useApp } from '../lib/app'
 import { useLoad } from '../lib/hooks'
 import { supabase, errMsg } from '../lib/supabase'
-import { dataCurta, hojeISO, num, reais } from '../lib/format'
+import { dataCurta, hojeISO, num, reais, mesCurto } from '../lib/format'
 import { tocar } from '../lib/sound'
 import { cardRanking } from '../lib/cards'
 import { compartilharImagem } from '../lib/compartilhar'
 import { Icon } from '../components/Icon'
-import { Avatar, Loading } from '../components/ui'
+import { estouro, confete } from '../lib/efeitos'
+import { falta, useAgora } from '../lib/tempo'
+import { Avatar, Esqueleto } from '../components/ui'
+import Contador from '../components/Contador'
 import type { Attendance, Caixa, Group, Member, PeladaEvent, Profile, Vote } from '../lib/types'
 
 type Rank = { user_id: string; nome: string; avatar_url: string | null; gols: number; presencas: number; craques: number }
@@ -20,6 +23,7 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
   const [vagas, setVagas] = useState(g.vagas ? String(g.vagas) : '')
   const [caixinha, setCaixinha] = useState(g.caixinha ? String(g.caixinha).replace('.', ',') : '')
   const [verCaixa, setVerCaixa] = useState(false)
+  const agora = useAgora(30000)
 
   const q = useLoad(async () => {
     const { data: ev } = await supabase.from('pelada_events').select('*').eq('group_id', g.id).order('data', { ascending: false }).limit(1)
@@ -31,12 +35,26 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
       supabase.rpc('saldo_caixa', { g: g.id }),
       e ? supabase.from('pelada_votes').select('*').eq('event_id', e.id) : Promise.resolve({ data: [] }),
     ])
+    const { data: ult } = await supabase.from('pelada_events').select('id, data').eq('group_id', g.id).order('data', { ascending: false }).range(1, 4)
+    const antigas = (ult || []) as { id: string; data: string }[]
+    const { data: atAnt } = antigas.length ? await supabase.from('pelada_attendance').select('event_id, user_id, status, gols').in('event_id', antigas.map((x) => x.id)) : { data: [] }
+    const { data: vtAnt } = antigas.length ? await supabase.from('pelada_votes').select('event_id, voted').in('event_id', antigas.map((x) => x.id)) : { data: [] }
+    const historico = antigas.map((x) => {
+      const a = (atAnt || []).filter((y) => y.event_id === x.id && y.status === 'vou')
+      const cont = new Map<string, number>()
+      ;(vtAnt || []).filter((v) => v.event_id === x.id).forEach((v) => cont.set(v.voted, (cont.get(v.voted) || 0) + 1))
+      const craque = [...cont.entries()].sort((p1, p2) => p2[1] - p1[1])[0]?.[0] || null
+      const art = [...a].sort((p1, p2) => p2.gols - p1.gols)[0]
+      return { data: x.data, jogadores: a.length, gols: a.reduce((t, y) => t + y.gols, 0), craque, artilheiro: art && art.gols > 0 ? art.user_id : null }
+    })
     const saldo = ((sd.data || [])[0] || { pagamentos: 0, entradas: 0, saidas: 0, saldo: 0 }) as Saldo
-    return { e, at: (at.data || []) as Attendance[], rank: (r.data || []) as Rank[], caixa: (cx.data || []) as Caixa[], saldo, votos: (vt.data || []) as Vote[] }
+    return { historico, e, at: (at.data || []) as Attendance[], rank: (r.data || []) as Rank[], caixa: (cx.data || []) as Caixa[], saldo, votos: (vt.data || []) as Vote[] }
   }, [g.id])
 
-  if (!q.data) return <Loading />
-  const { e, at, rank, caixa, saldo, votos } = q.data
+  if (!q.data) return <Esqueleto linhas={3} altura={110} />
+  const { e, at, rank, caixa, saldo, votos, historico } = q.data
+  const quandoJogo = e ? new Date(e.data + 'T' + (g.horario || '20:00')).getTime() : 0
+  const contagem2 = e ? falta(quandoJogo, agora) : null
   const membro = (id: string) => membros.find((m) => m.user_id === id)
   const perfil = (id: string) => membro(id)?.profiles as Profile | undefined
   const primeiro = (id: string) => (perfil(id)?.nome || '?').split(' ')[0]
@@ -100,7 +118,7 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
     if (meuVoto) await supabase.from('pelada_votes').delete().eq('event_id', e.id).eq('voter', uid)
     const { error } = await supabase.from('pelada_votes').insert({ event_id: e.id, voter: uid, voted })
     if (error) return toast(errMsg(error), true)
-    tocar('torcida'); toast(`Voto em ${primeiro(voted)} registrado`); q.reload()
+    tocar('torcida'); confete(false); toast(`Voto em ${primeiro(voted)} registrado`); q.reload()
   }
   const setNivel = async (userId: string, nivel: number) => {
     const { error } = await supabase.from('group_members').update({ nivel }).eq('group_id', g.id).eq('user_id', userId)
@@ -151,9 +169,15 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
     <>
       <div className="grid3">
         <div className="card light" style={{ padding: 10, borderRadius: 16, clipPath: corte }}><div className="display" style={{ fontSize: 28 }}>{titulares.length}{g.vagas ? <span style={{ fontSize: 18, color: '#6a6a70' }}>/{g.vagas}</span> : ''}</div><div style={{ fontSize: 11, fontWeight: 800 }}>CONFIRMADOS</div></div>
-        <button className="card lime-bg dots" onClick={() => setVerCaixa(!verCaixa)} style={{ padding: 10, borderRadius: 16, clipPath: corte, border: 0, textAlign: 'left', cursor: 'pointer' }}><div className="display" style={{ fontSize: 22, lineHeight: 1.3 }}>{reais(Number(saldo.saldo))}</div><div style={{ fontSize: 11, fontWeight: 800 }}>CAIXA ↗</div></button>
+        <button className="card lime-bg dots" onClick={() => setVerCaixa(!verCaixa)} style={{ padding: 10, borderRadius: 16, clipPath: corte, border: 0, textAlign: 'left', cursor: 'pointer' }}><div className="display" style={{ fontSize: 22, lineHeight: 1.3 }}><Contador valor={Number(saldo.saldo)} formatar={reais} /></div><div style={{ fontSize: 11, fontWeight: 800 }}>CAIXA ↗</div></button>
         <div className="card light" style={{ padding: 10, borderRadius: 16, clipPath: corte }}><div className="display" style={{ fontSize: 22, lineHeight: 1.3 }}>{e ? dataCurta(e.data).toUpperCase() : '—'}</div><div style={{ fontSize: 11, fontWeight: 800 }}>{g.horario || 'DATA'}</div></div>
       </div>
+      {e && !passou && (
+        <div className="card tight between" style={{ background: 'var(--card-2)', border: '1px solid var(--line)' }}>
+          <span className="col" style={{ gap: 1 }}><span className="label" style={{ fontSize: 11 }}>{e.data === hoje ? 'É hoje' : 'Próxima pelada'}</span><b style={{ fontSize: 15 }}>{new Date(e.data + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}{g.horario ? ` · ${g.horario}` : ''}</b></span>
+          <span className={'display' + (contagem2 ? ' lime' : '')} style={{ fontSize: 20, textAlign: 'right' }}>{contagem2 ? `EM ${contagem2.toUpperCase()}` : <span className="ao-vivo" style={{ color: 'var(--danger)' }}>ROLANDO</span>}</span>
+        </div>
+      )}
       {(g.local || g.caixinha) && <span className="muted small">{g.local ? `Local: ${g.local}` : ''}{g.local && g.caixinha ? ' · ' : ''}{g.caixinha ? `Caixinha: ${reais(Number(g.caixinha))} por pelada` : ''}</span>}
 
       {verCaixa && (
@@ -227,7 +251,7 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
                   <button className={'chip' + (a.pago ? ' lime' : '')} style={{ height: 32 }} onClick={() => atualizar(a, { pago: !a.pago })}>{a.pago ? 'Pago' : 'Pagar'}</button>
                   <button className="icon-btn ghost" style={{ width: 32, height: 32 }} aria-label="Menos um gol" onClick={() => atualizar(a, { gols: Math.max(0, a.gols - 1) })}>−</button>
                   <span className="display" style={{ minWidth: 22, textAlign: 'center' }}>{a.gols}</span>
-                  <button className="icon-btn lime" style={{ width: 32, height: 32 }} aria-label="Mais um gol" onClick={() => { tocar('torcida'); atualizar(a, { gols: a.gols + 1 }) }}>+</button>
+                  <button className="icon-btn lime" style={{ width: 32, height: 32 }} aria-label="Mais um gol" onClick={(ev) => { tocar('torcida'); estouro(ev.currentTarget); atualizar(a, { gols: a.gols + 1 }) }}>+</button>
                 </>
               ) : <span className="muted small">{a.pago ? 'pago · ' : ''}{a.gols} gol{a.gols === 1 ? '' : 's'}</span>}
             </div>
@@ -252,6 +276,21 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
           </div>
         ))}
       </div>
+
+      {!!historico.length && (
+        <div className="card col" style={{ gap: 8 }}>
+          <b>Últimas peladas</b>
+          {historico.map((h) => (
+            <div key={h.data} className="row" style={{ fontSize: 13 }}>
+              <span className="avatar display" style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--chip)', fontWeight: 400, fontSize: 13, flexDirection: 'column', lineHeight: 1 }}><span style={{ fontSize: 17 }}>{h.data.slice(8, 10)}</span><span style={{ fontSize: 10 }}>{mesCurto(h.data)}</span></span>
+              <span className="col grow" style={{ gap: 1 }}>
+                <span style={{ fontWeight: 600 }}>{h.jogadores} jogadores · {h.gols} gols</span>
+                <span className="muted" style={{ fontSize: 11 }}>{h.craque ? `Craque: ${primeiro(h.craque)}` : 'Sem craque votado'}{h.artilheiro ? ` · Artilheiro: ${primeiro(h.artilheiro)}` : ''}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {admin && (
         <div className="card outline col" style={{ gap: 10 }}>

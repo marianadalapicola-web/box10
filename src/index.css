@@ -196,4 +196,35 @@ img { display: block; max-width: 100%; }
   .screen { max-width: 980px; }
 }
 
+/* ===================== ANIMAÇÕES ===================== */
+@keyframes entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes surge { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes enche { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cresce { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,240,49,.55); } 50% { box-shadow: 0 0 0 10px rgba(200,240,49,0); } }
+@keyframes brilho { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes pisca { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes sobe { 0% { opacity: 0; transform: translateY(30px) scale(.8); } 60% { opacity: 1; transform: translateY(-6px) scale(1.04); } 100% { transform: none; } }
+
+/* cada tela entra deslizando, um bloco depois do outro */
+.screen > *, .screen.flush > .pad > * { animation: entra .45s cubic-bezier(.2,.8,.2,1) both; }
+.screen > :nth-child(2), .screen.flush > .pad > :nth-child(2) { animation-delay: .04s; }
+.screen > :nth-child(3), .screen.flush > .pad > :nth-child(3) { animation-delay: .08s; }
+.screen > :nth-child(4), .screen.flush > .pad > :nth-child(4) { animation-delay: .12s; }
+.screen > :nth-child(5), .screen.flush > .pad > :nth-child(5) { animation-delay: .16s; }
+.screen > :nth-child(6), .screen.flush > .pad > :nth-child(6) { animation-delay: .2s; }
+.screen > :nth-child(n+7), .screen.flush > .pad > :nth-child(n+7) { animation-delay: .24s; }
+.screen > .nav { animation: none; }
+
+.bar > span { transform-origin: left; animation: enche .9s .2s cubic-bezier(.2,.8,.2,1) both; }
+.ticks span { transform-origin: bottom; animation: cresce .5s cubic-bezier(.2,.8,.2,1) both; }
+.ticks span:nth-child(3n) { animation-delay: .05s; } .ticks span:nth-child(3n+1) { animation-delay: .1s; }
+.colunas > * { transform-origin: bottom; animation: cresce .7s cubic-bezier(.2,.8,.2,1) both; }
+.btn:active:not(:disabled), .icon-btn:active, .chip:active, .list-pill:active, a.card:active, button.card:active { transform: scale(.97); }
+.pulsa { animation: pulsa 1.8s infinite; }
+.ao-vivo { display: inline-flex; align-items: center; gap: 6px; }
+.ao-vivo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: pisca 1.2s infinite; }
+.esqueleto { background: linear-gradient(90deg, var(--card) 25%, #232326 50%, var(--card) 75%); background-size: 200% 100%; animation: brilho 1.4s infinite linear; border-radius: 22px; }
+.surge { animation: surge .35s cubic-bezier(.2,.8,.2,1) both; }
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
