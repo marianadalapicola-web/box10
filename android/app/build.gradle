@@ -10,6 +10,9 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 android {
     namespace = "br.com.box10.app"
     compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        resValues = true
+    }
     defaultConfig {
         // os dois apps saem deste mesmo projeto: APP_ID e APP_NAME vêm do GitHub na hora do build
         applicationId(System.getenv("APP_ID") ?: "br.com.box10.app")
