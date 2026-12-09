@@ -99,7 +99,7 @@ export default function FichaJogador() {
         <div className="col grow" style={{ gap: 6, minWidth: 0 }}>
           <span className="display" style={{ fontSize: 24, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(p?.nome || '?').toUpperCase()}{eu ? <span className="lime" style={{ fontSize: 14 }}> · VOCÊ</span> : ''}</span>
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-            <Link to={eu ? '/garagem' : `/amigo/${userId}`} className="mini-btn"><Icon name="car" size={12} />Ver garagem</Link>
+            {!eu && <Link to={`/amigo/${userId}`} className="mini-btn"><Icon name="car" size={12} />Ver garagem</Link>}
             {m.papel === 'admin' && <span className="mini-btn" style={{ cursor: 'default' }}>Admin</span>}
           </div>
           <div className="row" style={{ gap: 12, fontSize: 12, fontWeight: 800 }}>

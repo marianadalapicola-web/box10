@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useApp } from '../lib/app'
 import { useGaragem, useLoad } from '../lib/hooks'
 import { supabase } from '../lib/supabase'
 import { dec } from '../lib/format'
 import { Foto, Loading, TopBar } from '../components/ui'
 import type { Vehicle } from '../lib/types'
+import { linkOutroApp } from '../lib/qual'
+
 
 type V2 = Vehicle & { profiles: { nome: string } | null }
 const LINHAS: { k: keyof Vehicle; nome: string; un: string; maior: boolean }[] = [
@@ -75,7 +77,7 @@ export default function Comparador() {
       ) : (
         <div className="empty">
           <span>Ainda não há outro veículo para comparar. Quando seus amigos dos grupos cadastrarem os deles, eles aparecem aqui.</span>
-          <Link to="/futebol" className="btn lime small">Ver meus grupos</Link>
+          {linkOutroApp() && <a href={linkOutroApp()} target="_blank" rel="noreferrer" className="btn lime small">Chamar a galera no Box 10 Futebol</a>}
         </div>
       )}
 

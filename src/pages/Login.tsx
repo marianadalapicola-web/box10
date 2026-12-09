@@ -3,6 +3,8 @@ import { supabase, errMsg } from '../lib/supabase'
 import { CONFIG, nativo } from '../lib/config'
 import { Icon, Logo } from '../components/Icon'
 import { useApp } from '../lib/app'
+import { APP, GARAGEM, siteDoApp } from '../lib/qual'
+
 
 type Modo = 'entrar' | 'criar' | 'esqueci'
 
@@ -34,7 +36,7 @@ export default function Login() {
         if (error) throw error
         if (!data.session) setAviso('Conta criada! Confirme pelo e-mail que enviamos e depois toque em Entrar.')
       } else {
-        const volta = CONFIG.siteUrl || window.location.origin + window.location.pathname
+        const volta = siteDoApp(APP) || window.location.origin + window.location.pathname
         const { error } = await supabase.auth.resetPasswordForEmail(e, { redirectTo: volta })
         if (error) throw error
         setAviso('Enviamos um link para o seu e-mail. Abra, crie a nova senha e depois entre no app com ela.')
@@ -60,11 +62,11 @@ export default function Login() {
       <div className="dots-lime" style={{ position: 'absolute', left: -40, top: 120, width: 300, height: 300, borderRadius: '50%', opacity: 0.6 }} aria-hidden="true" />
       <div className="display" style={{ position: 'absolute', right: -30, top: 150, fontSize: 360, color: '#161618', letterSpacing: -6 }} aria-hidden="true">10</div>
       <div className="row login-logo" style={{ position: 'relative' }}>
-        <Logo /><span className="display" style={{ fontSize: 20 }}>BOX 10</span>
+        <Logo /><span className="display" style={{ fontSize: 20 }}>BOX 10 <span className="lime">{GARAGEM ? 'GARAGEM' : 'FUTEBOL'}</span></span>
       </div>
       <div className="login-hero" style={{ marginTop: 'auto', position: 'relative', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <span className="lime" style={{ fontSize: 13, fontWeight: 600, letterSpacing: 2 }}>GARAGEM + FUTEBOL</span>
-        <h1 className="display" style={{ fontSize: 56 }}>SEU CARRO.<br />SUA PELADA.<br /><span className="lime">SEU BOX.</span></h1>
+        <span className="lime" style={{ fontSize: 13, fontWeight: 600, letterSpacing: 2 }}>{GARAGEM ? 'CARROS E MOTOS' : 'BOLÃO E PELADA'}</span>
+        <h1 className="display" style={{ fontSize: 56 }}>{GARAGEM ? <>SEU CARRO.<br />SUA MOTO.</> : <>SEU BOLÃO.<br />SUA PELADA.</>}<br /><span className="lime">SEU BOX.</span></h1>
       </div>
 
       <div className="login-form" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>

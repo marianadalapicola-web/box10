@@ -34,11 +34,11 @@ export default function Grupo() {
   const link = linkPublico(`/g/${g.codigo}`)
 
   const compartilhar = async () => {
-    const texto = `Bora pro ${g.tipo === 'bolao' ? 'bolão' : 'pelada'} "${g.nome}" no Box 10!` +
-      (CONFIG.apkUrl ? `\n\n1) Baixe o app (Android): ${CONFIG.apkUrl}` : '') +
-      (link ? `\n${CONFIG.apkUrl ? '2) ' : ''}Entre no grupo: ${link}` : '') +
-      `\n\nOu, dentro do app, em Futebol, digite o código: ${g.codigo}`
-    if (navigator.share) { try { await navigator.share({ title: 'Box 10', text: texto }); return } catch { return } }
+    const texto = `Bora pro ${g.tipo === 'bolao' ? 'bolão' : 'pelada'} "${g.nome}" no Box 10 Futebol!` +
+      (CONFIG.apkFutebol ? `\n\n1) Baixe o app (Android): ${CONFIG.apkFutebol}` : '') +
+      (link ? `\n${CONFIG.apkFutebol ? '2) ' : ''}Entre no grupo (ou abra no iPhone): ${link}` : '') +
+      `\n\nOu, dentro do app, em Grupos, digite o código: ${g.codigo}`
+    if (navigator.share) { try { await navigator.share({ title: 'Box 10 Futebol', text: texto }); return } catch { return } }
     const wa = `https://wa.me/?text=${encodeURIComponent(texto)}`
     if (nativo) window.location.href = wa
     else window.open(wa, '_blank')

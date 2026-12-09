@@ -11,6 +11,7 @@ import { falta, useAgora } from '../lib/tempo'
 import { Icon, Logo, Shield } from '../components/Icon'
 import { ArrowCircle, Avatar, Ticks } from '../components/ui'
 import Contador from '../components/Contador'
+import { FUTEBOL, GARAGEM, OUTRO, linkOutroApp } from '../lib/qual'
 import type { Group, Maintenance, Match, PeladaEvent } from '../lib/types'
 
 const DIAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
@@ -24,6 +25,7 @@ export default function Inicio() {
   useEffect(() => { checarAvisos(uid) }, [uid])
 
   const futebol = useLoad(async () => {
+    if (!FUTEBOL) return { jogo: null, pelada: null }
     const { data: ms } = await supabase.from('group_members').select('group_id, groups(*)').eq('user_id', uid)
     const gs = ((ms || []) as unknown as { groups: Group }[]).map((m) => m.groups).filter(Boolean)
     const boloes = gs.filter((g) => g.tipo === 'bolao').map((g) => g.id)
@@ -63,7 +65,7 @@ export default function Inicio() {
   }, [uid, profile?.xp])
 
   const garagem = useLoad(async () => {
-    if (!atual) return null
+    if (!atual || !GARAGEM) return null
     const mes = hojeISO().slice(0, 7) + '-01'
     const [m, e, f] = await Promise.all([
       supabase.from('maintenance_items').select('*').eq('vehicle_id', atual.id),
@@ -114,6 +116,7 @@ export default function Inicio() {
         <div className="bar"><span style={{ width: `${Math.round(n.progresso * 100)}%` }} /></div>
       </Link>
 
+      {FUTEBOL && <>
       {jogo ? (
         <Link to={`/grupo/${jogo.m.group_id}`} className="card outline dots-lime col" style={{ color: 'var(--text)', gap: 10 }}>
           <div className="between"><span className="label">Próximo jogo · bolão</span><span className={'display lime' + (jogo.palpitou ? '' : ' pulsa')} style={{ fontSize: 16, borderRadius: 10, padding: '2px 6px' }}>{jogo.palpitou ? 'PALPITE FEITO ✓' : 'PALPITE ↗'}</span></div>
@@ -148,6 +151,16 @@ export default function Inicio() {
         </Link>
       )}
 
+      </>}
+
+      {GARAGEM && atual && (
+        <Link to="/garagem" className="card hatch col" style={{ color: 'var(--text)', gap: 6 }}>
+          <div className="between"><span className="label">{atual.tipo === 'moto' ? 'Sua moto' : 'Seu carro'}</span><ArrowCircle /></div>
+          <span className="display" style={{ fontSize: 32, lineHeight: 1 }}>{atual.nome.toUpperCase()}</span>
+          <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 700 }}><Icon name="car" size={14} color="var(--lime)" /><Contador valor={atual.odometro_km} /> km no painel</span>
+        </Link>
+      )}
+
       <div className="grid2">
         <Link to="/perfil" className="card tight col" style={{ color: 'var(--text)', gap: 8 }}>
           <span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>SUA SEMANA</span>
@@ -158,13 +171,22 @@ export default function Inicio() {
           </div>
           <div className="row" style={{ gap: 5 }}>{(semana.data?.dias || []).map((d, i) => <span key={i} className="muted" style={{ flex: 1, textAlign: 'center', fontSize: 10, fontWeight: 700 }}>{DIAS[d.d.getDay()]}</span>)}</div>
         </Link>
-        <Link to={atual ? '/garagem/gastos' : '/garagem/novo'} className="card tight col" style={{ color: 'var(--text)', gap: 4 }}>
-          <span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>GASTOS DO MÊS</span>
-          <span className="display" style={{ fontSize: 28 }}>{garagem.data ? <Contador valor={garagem.data.gasto} formatar={reais} /> : '—'}</span>
-          <span className="muted" style={{ fontSize: 12 }}>{garagem.data?.km ? `${int(garagem.data.km)} km rodados` : 'com o carro'}</span>
-        </Link>
+        {GARAGEM ? (
+          <Link to={atual ? '/garagem/gastos' : '/garagem/novo'} className="card tight col" style={{ color: 'var(--text)', gap: 4 }}>
+            <span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>GASTOS DO MÊS</span>
+            <span className="display" style={{ fontSize: 28 }}>{garagem.data ? <Contador valor={garagem.data.gasto} formatar={reais} /> : '—'}</span>
+            <span className="muted" style={{ fontSize: 12 }}>{garagem.data?.km ? `${int(garagem.data.km)} km rodados` : 'com o carro'}</span>
+          </Link>
+        ) : (
+          <Link to="/futebol/criar" className="card tight col" style={{ color: 'var(--text)', gap: 6, justifyContent: 'space-between' }}>
+            <span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>NOVO GRUPO</span>
+            <span className="icon-btn lime" style={{ width: 40, height: 40 }}><Icon name="plus" size={20} /></span>
+            <span className="muted" style={{ fontSize: 12 }}>Bolão ou pelada</span>
+          </Link>
+        )}
       </div>
 
+      {GARAGEM && <>
       {atual ? (
         <Link to="/garagem/manutencao" className="card tight row" style={{ color: 'var(--text)', gap: 14 }}>
           <span className="icon-btn lime" style={{ borderRadius: 14 }}><Icon name="wrench" size={22} /></span>
@@ -181,16 +203,29 @@ export default function Inicio() {
         </Link>
       )}
 
+      </>}
+
       <div className="grid2" style={{ minHeight: 150 }}>
-        <Link to="/garagem" className="card hatch" style={{ color: 'var(--text)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Link to={GARAGEM ? '/garagem/combustivel' : '/futebol'} className="card hatch" style={{ color: 'var(--text)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <span style={{ alignSelf: 'flex-end' }}><ArrowCircle /></span>
-          <span className="display" style={{ fontSize: 30 }}>GARAGEM</span>
+          <span className="display" style={{ fontSize: 30 }}>{GARAGEM ? 'COMBUSTÍVEL' : 'MEUS GRUPOS'}</span>
         </Link>
-        <Link to="/futebol" className="card lime-bg dots" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Link to={GARAGEM ? '/garagem' : '/futebol'} className="card lime-bg dots" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <span style={{ alignSelf: 'flex-end' }}><ArrowCircle dark /></span>
-          <span className="display" style={{ fontSize: 30 }}>FUTEBOL</span>
+          <span className="display" style={{ fontSize: 30 }}>{GARAGEM ? 'GARAGEM' : 'BOLÃO E PELADA'}</span>
         </Link>
       </div>
+
+      {linkOutroApp() && (
+        <a href={linkOutroApp()} target="_blank" rel="noreferrer" className="card outline between" style={{ color: 'var(--text)' }}>
+          <span className="col" style={{ gap: 2 }}>
+            <span className="label">Conheça também</span>
+            <span className="display" style={{ fontSize: 22 }}>BOX 10 <span className="lime">{OUTRO.toUpperCase()}</span></span>
+            <span className="muted small">{OUTRO === 'futebol' ? 'Bolão, pelada e escalação com a galera. Mesma conta.' : 'Garagem, manutenção, combustível e gastos. Mesma conta.'}</span>
+          </span>
+          <ArrowCircle />
+        </a>
+      )}
     </div>
   )
 }

@@ -20,7 +20,7 @@ export default function Entrar() {
     <div className="screen no-nav" style={{ justifyContent: 'center' }}>
       <h1 className="display" style={{ fontSize: 40 }}>CONVITE<br /><span className="lime">INVÁLIDO</span></h1>
       <p className="muted">{erro}</p>
-      <button className="btn lime" onClick={() => nav('/futebol')}>Ir para Futebol</button>
+      <button className="btn lime" onClick={() => nav('/futebol')}>Ir para meus grupos</button>
     </div>
   )
 }

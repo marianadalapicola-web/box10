@@ -13,6 +13,8 @@ import { compartilharImagem } from '../lib/compartilhar'
 import { Icon } from '../components/Icon'
 import { Avatar, Switch, Ticks } from '../components/ui'
 import type { Group, Profile } from '../lib/types'
+import { FUTEBOL, GARAGEM, NOME_APP } from '../lib/qual'
+
 
 const MOTIVO: Record<string, { nome: string; icon: string }> = {
   palpite: { nome: 'Palpite enviado', icon: 'trophy' },
@@ -136,7 +138,7 @@ export default function Perfil() {
         <button className="btn small" style={{ position: 'relative', alignSelf: 'flex-start', height: 34 }} onClick={compartilhar}><Icon name="share" size={14} />Compartilhar meu nível</button>
       </div>
 
-      {ranks.data && ranks.data.length > 0 ? (
+      {FUTEBOL && (ranks.data && ranks.data.length > 0 ? (
         <div className="grid2 wide-4">
           {ranks.data.slice(0, 4).map((r, i) => (
             <Link key={r.g.id} to={`/grupo/${r.g.id}`} className={'card ' + (i % 2 ? 'light' : 'lime-bg dots')} style={{ padding: 14, borderRadius: 22, display: 'flex', flexDirection: 'column', gap: 2, color: 'var(--bg)' }}>
@@ -148,7 +150,7 @@ export default function Perfil() {
         </div>
       ) : (
         <Link to="/futebol" className="card outline between" style={{ color: 'var(--text)' }}><span>Entre num grupo para aparecer nos rankings</span><Icon name="arrow" /></Link>
-      )}
+      ))}
 
       {geral.data && geral.data.length > 1 && (
         <div className="card col" style={{ gap: 8 }}>
@@ -194,7 +196,7 @@ export default function Perfil() {
       </div>
 
       <button className="btn block" onClick={() => supabase.auth.signOut()}><Icon name="logout" size={18} />Sair da conta</button>
-      <p className="muted small center" style={{ margin: 0 }}>Box 10 · v1.0 · Modelo 3D: Car Concept, Eric Chadwick / DGG, CC BY 4.0</p>
+      <p className="muted small center" style={{ margin: 0 }}>{NOME_APP} · v1.0{GARAGEM ? ' · Modelo 3D: Car Concept, Eric Chadwick / DGG, CC BY 4.0' : ''}</p>
     </div>
   )
 }

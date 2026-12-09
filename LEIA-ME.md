@@ -54,13 +54,18 @@ Pronto: não precisa editar nenhum modelo de e-mail (no plano grátis o Supabase
 
 1. Aqui no GitHub: **Settings → Pages** → em **Source**, escolha **GitHub Actions**.
 2. Na aba **Actions**, abra **Publicar versão web (iPhone)** → **Run workflow**.
-3. O endereço fica: <https://marianadalapicola-web.github.io/box10/>
-4. No iPhone, abra no **Safari** → botão Compartilhar → **Adicionar à Tela de Início**.
+3. São dois apps (a mesma conta serve nos dois):
+   - Página inicial (escolher): <https://marianadalapicola-web.github.io/box10/>
+   - **Box 10 Garagem**: <https://marianadalapicola-web.github.io/box10/garagem/>
+   - **Box 10 Futebol**: <https://marianadalapicola-web.github.io/box10/futebol/>
+4. No iPhone, abra no **Safari** → botão Compartilhar → **Adicionar à Tela de Início** (faça em cada app que quiser).
 
 ## 6. Instalar no celular (Android)
 
-1. No celular, abra o link:
-   <https://github.com/marianadalapicola-web/box10/releases/latest/download/box10.apk>
+1. No celular, abra o link do app que quiser:
+   - **Box 10 Garagem**: <https://github.com/marianadalapicola-web/box10/releases/latest/download/box10-garagem.apk>
+   - **Box 10 Futebol**: <https://github.com/marianadalapicola-web/box10/releases/latest/download/box10-futebol.apk>
+   (o Futebol substitui o Box 10 antigo; o Garagem é instalado como um app novo)
 2. O Android vai pedir para **permitir instalar apps desta fonte** (navegador/Arquivos) → permitir.
 3. Toque em **Instalar**. O ícone verde-limão com o **10** aparece na tela inicial.
 

@@ -4,19 +4,19 @@ import { Icon, Logo } from './Icon'
 import { urlFoto } from '../lib/fotos'
 import { iniciais } from '../lib/format'
 import { tocar } from '../lib/sound'
+import { GARAGEM } from '../lib/qual'
 
 export function Nav() {
   const item = (to: string, icon: string, label: string) => (
-    <NavLink to={to} className={({ isActive }) => (isActive ? 'active' : '')} aria-label={label} onClick={() => tocar('clique')}>
+    <NavLink to={to} end className={({ isActive }) => (isActive ? 'active' : '')} aria-label={label} onClick={() => tocar('clique')}>
       <Icon name={icon} /><span className="nav-label">{label}</span>
     </NavLink>
   )
   return (
     <nav className="nav">
-      <span className="nav-logo"><Logo size={36} /><span className="display" style={{ fontSize: 24 }}>BOX 10</span></span>
+      <span className="nav-logo"><Logo size={36} /><span className="col" style={{ gap: 0 }}><span className="display" style={{ fontSize: 24, lineHeight: 1 }}>BOX 10</span><span className="lime" style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2 }}>{GARAGEM ? 'GARAGEM' : 'FUTEBOL'}</span></span></span>
       {item('/', 'home', 'Início')}
-      {item('/garagem', 'car', 'Garagem')}
-      {item('/futebol', 'ball', 'Futebol')}
+      {GARAGEM ? <>{item('/garagem', 'car', 'Garagem')}{item('/garagem/manutencao', 'wrench', 'Manutenção')}</> : item('/futebol', 'ball', 'Grupos')}
       {item('/perfil', 'user', 'Perfil')}
     </nav>
   )

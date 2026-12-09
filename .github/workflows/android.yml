@@ -39,11 +39,8 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" --install "platforms;android-37" "platform-tools" | tail -n 3
 
-      - name: Montar o app (telas, 3D e ícones)
-        run: |
-          npm ci
-          npm run build:app
-          npx cap sync android
+      - name: Instalar dependências
+        run: npm ci
 
       - name: Chave definitiva (se configurada nos Secrets)
         if: env.KEYSTORE_BASE64 != ''
@@ -51,18 +48,26 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
-      - name: Compilar APK e AAB
-        working-directory: android
+      - name: Compilar os dois apps (Garagem e Futebol)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease bundleRelease
-          mkdir -p ../saida
-          cp app/build/outputs/apk/release/app-release.apk ../saida/box10.apk
-          cp app/build/outputs/bundle/release/app-release.aab ../saida/box10.aab
+          chmod +x android/gradlew
+          mkdir -p saida
+          # Futebol fica com o mesmo identificador do app antigo: quem já tem instalado só atualiza
+          for APP in futebol garagem; do
+            if [ "$APP" = futebol ]; then export APP_ID=br.com.box10.app APP_NAME="Box 10 Futebol"
+            else export APP_ID=br.com.box10.garagem APP_NAME="Box 10 Garagem"; fi
+            VITE_APP=$APP npm run build:app
+            npx cap sync android
+            (cd android && ./gradlew --no-daemon clean assembleRelease bundleRelease)
+            cp android/app/build/outputs/apk/release/app-release.apk saida/box10-$APP.apk
+            cp android/app/build/outputs/bundle/release/app-release.aab saida/box10-$APP.aab
+          done
+          # link antigo (box10.apk) continua funcionando: aponta para o Futebol
+          cp saida/box10-futebol.apk saida/box10.apk
 
       - name: Guardar os arquivos do build
         uses: actions/upload-artifact@v5
@@ -76,7 +81,7 @@ jobs:
         run: |
           TAG="v1.0.${{ github.run_number }}"
           KEY=$([ -n "${KEYSTORE_FILE:-}" ] && echo "chave definitiva" || echo "chave de teste")
-          gh release create "$TAG" saida/box10.apk saida/box10.aab \
+          gh release create "$TAG" saida/box10-garagem.apk saida/box10-futebol.apk saida/box10.apk saida/box10-garagem.aab saida/box10-futebol.aab \
             --title "Box 10 $TAG" \
-            --notes "APK para instalar no Android (assinado com $KEY). Gerado automaticamente a partir do commit ${GITHUB_SHA::7}." \
+            --notes "Box 10 Garagem (box10-garagem.apk) e Box 10 Futebol (box10-futebol.apk) para instalar no Android (assinado com $KEY). Gerado automaticamente a partir do commit ${GITHUB_SHA::7}." \
             --latest

@@ -11,7 +11,10 @@ android {
     namespace = "br.com.box10.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "br.com.box10.app"
+        // os dois apps saem deste mesmo projeto: APP_ID e APP_NAME vêm do GitHub na hora do build
+        applicationId(System.getenv("APP_ID") ?: "br.com.box10.app")
+        resValue "string", "app_name", (System.getenv("APP_NAME") ?: "Box 10 Futebol")
+        resValue "string", "title_activity_main", (System.getenv("APP_NAME") ?: "Box 10 Futebol")
         minSdkVersion rootProject.ext.minSdkVersion
         // número da versão: o GitHub aumenta sozinho a cada build (VERSION_CODE)
         versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())

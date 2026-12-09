@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="description" content="Box 10 Garagem e Box 10 Futebol: escolha o seu app." />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <title>Box 10</title>
+    <script>
+      // Links antigos (convites de grupo, garagem) vão direto para o app certo
+      ;(function () {
+        var h = location.hash || ''
+        if (!h || h === '#' || h === '#/') return
+        var garagem = /^#\/(garagem|amigo)/.test(h)
+        location.replace((garagem ? 'garagem/' : 'futebol/') + h)
+      })()
+    </script>
+    <script src="./config.js"></script>
+    <style>
+      :root { --bg: #0b0b0c; --card: #161618; --lime: #c8f031; --text: #f4f4f2; --muted: #8e8e93; --line: #262629; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; }
+      .tela { max-width: 980px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 18px 40px; display: flex; flex-direction: column; gap: 22px; position: relative; overflow: hidden; }
+      .fundo { position: absolute; right: -40px; top: 40px; font-family: Anton, Impact, sans-serif; font-size: 360px; color: #161618; line-height: 1; pointer-events: none; }
+      .logo { display: flex; align-items: center; gap: 10px; position: relative; }
+      .logo span { font-family: Anton, Impact, sans-serif; font-size: 22px; }
+      h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 54px; line-height: .95; margin: 40px 0 0; position: relative; }
+      h1 em { font-style: normal; color: var(--lime); }
+      p.sub { color: var(--muted); margin: 0; font-size: 15px; position: relative; }
+      .apps { display: grid; gap: 14px; position: relative; }
+      @media (min-width: 760px) { .apps { grid-template-columns: 1fr 1fr; } h1 { font-size: 72px; } }
+      .app { border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 14px; min-height: 250px; }
+      .app.g { background: repeating-linear-gradient(135deg, #1b1b1e 0 10px, #161618 10px 20px); border: 1px solid var(--line); }
+      .app.f { background: var(--lime); color: var(--bg); background-image: radial-gradient(rgba(11,11,12,.14) 1.4px, transparent 1.6px); background-size: 14px 14px; }
+      .app .tag { font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+      .app.g .tag { color: var(--lime); }
+      .app h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; margin: 0; line-height: 1; }
+      .app ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+      .app li { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 14px; }
+      .app.g li { background: #262629; }
+      .app.f li { background: rgba(11,11,12,.1); }
+      .botoes { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn { height: 48px; padding: 0 18px; border-radius: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 14px; text-decoration: none; flex: 1; min-width: 150px; }
+      .app.g .btn.um { background: var(--lime); color: var(--bg); }
+      .app.g .btn.dois { background: transparent; color: var(--text); border: 1px solid #3a3a3e; }
+      .app.f .btn.um { background: var(--bg); color: var(--lime); }
+      .app.f .btn.dois { background: transparent; color: var(--bg); border: 1px solid rgba(11,11,12,.35); }
+      .nota { color: var(--muted); font-size: 13px; text-align: center; position: relative; }
+    </style>
+  </head>
+  <body>
+    <main class="tela">
+      <div class="fundo" aria-hidden="true">10</div>
+      <div class="logo"><img src="./icons/icon.svg" width="38" height="38" alt="" /><span>BOX 10</span></div>
+      <h1>ESCOLHA<br />O SEU <em>BOX.</em></h1>
+      <p class="sub">Dois apps, uma conta só. Entre com o mesmo e-mail e senha nos dois.</p>
+
+      <div class="apps">
+        <section class="app g">
+          <span class="tag">CARROS E MOTOS</span>
+          <h2>BOX 10 GARAGEM</h2>
+          <ul><li>Garagem em 3D</li><li>Manutenção</li><li>Combustível</li><li>Gastos</li><li>Comparador</li></ul>
+          <div class="botoes">
+            <a class="btn um" href="./garagem/">Abrir ↗</a>
+            <a class="btn dois" id="apk-garagem" href="#">Baixar p/ Android</a>
+          </div>
+        </section>
+        <section class="app f">
+          <span class="tag">BOLÃO E PELADA</span>
+          <h2>BOX 10 FUTEBOL</h2>
+          <ul><li>Bolão com jogos automáticos</li><li>Pelada</li><li>Escalação no campo</li><li>Ranking</li></ul>
+          <div class="botoes">
+            <a class="btn um" href="./futebol/">Abrir ↗</a>
+            <a class="btn dois" id="apk-futebol" href="#">Baixar p/ Android</a>
+          </div>
+        </section>
+      </div>
+      <p class="nota">No iPhone: abra o app no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
+    </main>
+    <script>
+      var c = window.BOX10_CONFIG || {}
+      var base = c.apkUrl || ''
+      var g = c.apkGaragem || base.replace(/box10\.apk$/, 'box10-garagem.apk')
+      var f = c.apkFutebol || base.replace(/box10\.apk$/, 'box10-futebol.apk')
+      var ag = document.getElementById('apk-garagem'), af = document.getElementById('apk-futebol')
+      if (g) ag.href = g; else ag.remove()
+      if (f) af.href = f; else af.remove()
+      // apaga a versão antiga (tudo junto) que ficou guardada no aparelho
+      if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('./').then(function (r) {
+        if (r && r.scope.replace(/\/$/, '') === location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '').replace(/\/$/, '')) navigator.serviceWorker.register('./sw.js')
+      })
+    </script>
+  </body>
+</html>

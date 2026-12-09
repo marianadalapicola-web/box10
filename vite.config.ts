@@ -4,18 +4,22 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // CAP=1 → build para o app Android (sem service worker). Sem CAP → site/PWA (iPhone e navegador).
 const app = !!process.env.CAP
+// VITE_APP=garagem ou futebol: qual dos dois apps montar
+const garagem = process.env.VITE_APP === 'garagem'
 
 export default defineConfig({
   base: './',
   plugins: [
     react(),
+    { name: 'titulo-do-app', transformIndexHtml: (html: string) => html.replace('<title>Box 10</title>', `<title>${garagem ? 'Box 10 Garagem' : 'Box 10 Futebol'}</title>`) },
     !app && VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
       manifest: {
-        name: 'Box 10 — Garagem e Futebol',
-        short_name: 'Box 10',
-        description: 'Garagem, manutenção, combustível, bolão e pelada com os amigos.',
+        id: garagem ? 'box10-garagem' : 'box10-futebol',
+        name: garagem ? 'Box 10 Garagem' : 'Box 10 Futebol',
+        short_name: garagem ? 'Box 10 Garagem' : 'Box 10 Futebol',
+        description: garagem ? 'Seu carro e sua moto: manutenção, combustível e gastos.' : 'Bolão, pelada e escalação com os amigos.',
         lang: 'pt-BR',
         start_url: './',
         scope: './',
