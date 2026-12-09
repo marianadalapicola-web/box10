@@ -22,6 +22,8 @@ const CriarGrupo = lazy(() => import('./pages/CriarGrupo'))
 const Entrar = lazy(() => import('./pages/Entrar'))
 const Grupo = lazy(() => import('./pages/Grupo'))
 const Tabela = lazy(() => import('./pages/Tabela'))
+const Escalacao = lazy(() => import('./pages/Escalacao'))
+const FichaJogador = lazy(() => import('./pages/FichaJogador'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 
 const SEM_NAV = ['/garagem/foto', '/futebol/criar', '/g/']
@@ -60,6 +62,8 @@ function Rotas() {
         <Route path="/g/:codigo" element={<Guard><Entrar /></Guard>} />
         <Route path="/grupo/:id" element={<Guard><Grupo /></Guard>} />
         <Route path="/grupo/:id/tabela" element={<Guard><Tabela /></Guard>} />
+        <Route path="/grupo/:id/escalacao" element={<Guard><Escalacao /></Guard>} />
+        <Route path="/grupo/:id/jogador/:userId" element={<Guard><FichaJogador /></Guard>} />
         <Route path="/perfil" element={<Guard><Perfil /></Guard>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

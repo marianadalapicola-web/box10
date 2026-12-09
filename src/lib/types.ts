@@ -35,7 +35,7 @@ export type Match = {
 
 export type Prediction = { id: string; match_id: string; user_id: string; gols_casa: number; gols_fora: number; pontos: number | null }
 
-export type PeladaEvent = { id: string; group_id: string; data: string; sorteio: { a: string[]; b: string[] } | null }
+export type PeladaEvent = { id: string; group_id: string; data: string; sorteio: { a: string[]; b: string[]; pos?: Record<string, [number, number]> } | null }
 export type Attendance = { event_id: string; user_id: string; status: 'vou' | 'nao'; pago: boolean; gols: number; confirmado_em: string }
 export type Caixa = { id: string; group_id: string; data: string; tipo: 'entrada' | 'saida'; descricao: string; valor: number }
 export type Vote = { event_id: string; voter: string; voted: string }

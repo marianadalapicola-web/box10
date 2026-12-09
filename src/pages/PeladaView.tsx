@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApp } from '../lib/app'
 import { useLoad } from '../lib/hooks'
 import { supabase, errMsg } from '../lib/supabase'
@@ -158,7 +159,7 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
       {ids.map((id, i) => (
         <span key={id} className="row" style={{ gap: 8, fontSize: 13, fontWeight: 600 }}>
           <span style={{ width: 20, height: 20, borderRadius: '50%', background: cor, color: 'var(--bg)', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
-          {primeiro(id)}
+          <Link to={`/grupo/${g.id}/jogador/${id}`} style={{ color: 'inherit' }}>{primeiro(id)}</Link>
         </span>
       ))}
     </div>
@@ -219,6 +220,10 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
       {admin && passou && <button className="btn lime display block" onClick={novaPelada}>MARCAR A PRÓXIMA PELADA ↗</button>}
       {!admin && passou && <div className="empty">A última pelada já passou. O admin marca a próxima.</div>}
 
+      <Link to={`/grupo/${g.id}/escalacao`} className="card between" style={{ background: 'linear-gradient(120deg, #13230f, #1a1a1c 70%)', border: '1px solid rgba(200,240,49,.35)', color: 'var(--text)' }}>
+        <span className="col" style={{ gap: 2 }}><span className="display" style={{ fontSize: 22 }}>ESCALAÇÃO NO CAMPO</span><span className="muted small">{e?.sorteio ? (admin ? 'Veja os times com as fotos e arraste as posições' : 'Veja os times com as fotos de cada um') : 'Aparece depois do sorteio dos times'}</span></span>
+        <span className="icon-btn lime"><Icon name="arrow" size={18} /></span>
+      </Link>
       {e?.sorteio && <><span className="muted small">Times equilibrados pelo nível de cada jogador</span><div className="grid2">{time('TIME A', e.sorteio.a, 'var(--lime)')}{time('TIME B', e.sorteio.b, 'var(--text)')}</div></>}
 
       {e && diaDoJogoOuDepois && titulares.length > 1 && (
@@ -270,7 +275,7 @@ export default function PeladaView({ g, admin, uid, membros, recarregar }: { g: 
           <div key={r.user_id} className="row">
             <span className="display" style={{ width: 24, color: i < 3 ? 'var(--lime)' : 'var(--muted)', fontSize: 18 }}>{i + 1}</span>
             <Avatar nome={r.nome} url={r.avatar_url} size={30} />
-            <span className="grow" style={{ fontWeight: 600, fontSize: 14 }}>{r.nome.split(' ')[0]}{r.user_id === uid ? ' (você)' : ''}</span>
+            <Link to={`/grupo/${g.id}/jogador/${r.user_id}`} className="grow" style={{ fontWeight: 600, fontSize: 14, color: 'inherit' }}>{r.nome.split(' ')[0]}{r.user_id === uid ? ' (você)' : ''}</Link>
             <span className="muted small">{Number(r.craques) ? `craque ${Number(r.craques)}x · ` : ''}{Number(r.presencas)} {Number(r.presencas) === 1 ? 'jogo' : 'jogos'}</span>
             <span className="display" style={{ fontSize: 18, minWidth: 34, textAlign: 'right' }}>{Number(r.gols)}</span>
           </div>
