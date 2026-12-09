@@ -62,11 +62,11 @@ export default function Grupo() {
 
   return (
     <div className="screen flush">
-      <div className="dots-lime" style={{ background: 'var(--card-2)', padding: 'calc(env(safe-area-inset-top) + 18px) 16px 18px', position: 'relative', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 12% 100%, 0 88%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-        <button className="icon-btn ghost" style={{ position: 'absolute', left: 16, top: 'calc(env(safe-area-inset-top) + 18px)' }} aria-label="Voltar" onClick={() => nav('/futebol')}><Icon name="arrowLeft" size={18} /></button>
+      <div className="dots-lime" style={{ background: 'var(--card-2)', padding: 'calc(var(--sat) + 18px) 16px 18px', position: 'relative', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 12% 100%, 0 88%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+        <button className="icon-btn ghost" style={{ position: 'absolute', left: 16, top: 'calc(var(--sat) + 18px)' }} aria-label="Voltar" onClick={() => nav('/futebol')}><Icon name="arrowLeft" size={18} /></button>
         <span className="avatar" style={{ width: 56, height: 56, background: 'var(--text)', border: '3px solid var(--lime)' }}><Shield fill="var(--bg)" stripe="var(--lime)" size={26} /></span>
         <h1 className="display center" style={{ fontSize: 38 }}>{g.nome.toUpperCase()}</h1>
-        <span className="display lime row" style={{ fontSize: 18, gap: 6 }}><Icon name="people" size={18} />{membros.length} {g.tipo === 'bolao' ? 'PALPITEIROS' : 'JOGADORES'}</span>
+        <span className="display lime row" style={{ fontSize: 18, gap: 6 }}><Icon name="people" size={18} />{membros.length} {g.tipo === 'bolao' ? (membros.length === 1 ? 'PALPITEIRO' : 'PALPITEIROS') : membros.length === 1 ? 'JOGADOR' : 'JOGADORES'}</span>
       </div>
 
       <div className="pad" style={{ paddingTop: 12 }}>

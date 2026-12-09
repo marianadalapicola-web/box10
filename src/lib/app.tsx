@@ -65,7 +65,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {msg && <div className={'toast' + (msg.e ? ' err' : '')} role="status">{msg.t}</div>}
       {conf && (
         <div role="dialog" aria-modal="true" aria-label={conf.titulo} onClick={() => responder(false)} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.7)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16 }}>
-          <div onClick={(e) => e.stopPropagation()} className="card col" style={{ width: '100%', maxWidth: 448, gap: 14, padding: 20, marginBottom: 'env(safe-area-inset-bottom)' }}>
+          <div onClick={(e) => e.stopPropagation()} className="card col" style={{ width: '100%', maxWidth: 448, gap: 14, padding: 20, marginBottom: 'var(--sab)' }}>
             <b style={{ fontSize: 19 }}>{conf.titulo}</b>
             {conf.texto && <span className="muted" style={{ fontSize: 14, lineHeight: 1.5 }}>{conf.texto}</span>}
             <div className="row">

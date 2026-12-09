@@ -49,7 +49,7 @@ export default function Futebol() {
 
   return (
     <div className="screen flush">
-      <div className="dots cut" style={{ background: 'var(--lime)', color: 'var(--bg)', padding: 'calc(env(safe-area-inset-top) + 20px) 18px 26px', position: 'relative', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="dots cut" style={{ background: 'var(--lime)', color: 'var(--bg)', padding: 'calc(var(--sat) + 20px) 18px 26px', position: 'relative', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <svg width="100%" height="100%" viewBox="0 0 390 200" preserveAspectRatio="xMaxYMid slice" style={{ position: 'absolute', inset: 0 }} aria-hidden="true"><g fill="none" stroke="#0b0b0c" strokeOpacity=".14" strokeWidth="2"><circle cx="300" cy="110" r="52" /><path d="M300 0v200M210 40h180v140H210" /><circle cx="300" cy="110" r="4" fill="#0b0b0c" /></g></svg>
         <div className="between" style={{ position: 'relative' }}>
           <span className="icon-btn" style={{ background: 'var(--bg)', color: 'var(--lime)' }}><Icon name="ball" size={24} /></span>

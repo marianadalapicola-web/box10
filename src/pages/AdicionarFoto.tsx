@@ -93,12 +93,12 @@ export default function AdicionarFoto() {
       {camErro && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)', padding: 40, textAlign: 'center', fontSize: 14 }}>Câmera indisponível. Toque no botão grande para tirar a foto ou escolha da galeria.</div>}
       <div className="shade-top" style={{ height: 170 }} />
 
-      <div style={{ position: 'absolute', left: 16, right: 16, top: 'calc(env(safe-area-inset-top) + 20px)' }} className="between">
+      <div style={{ position: 'absolute', left: 16, right: 16, top: 'calc(var(--sat) + 20px)' }} className="between">
         <button className="icon-btn" style={{ background: 'rgba(26,26,28,.9)' }} aria-label="Fechar" onClick={() => nav('/garagem')}><Icon name="close" size={16} stroke={2.4} /></button>
         <span style={{ fontSize: 17, fontWeight: 700 }}>Foto {a.nome.toLowerCase()}</span>
         <button className="icon-btn" aria-label="Flash" aria-pressed={flash} onClick={() => setFlash(!flash)} style={{ background: flash ? 'var(--lime)' : 'rgba(26,26,28,.9)', color: flash ? 'var(--bg)' : 'var(--text)' }}><Icon name="flash" size={18} /></button>
       </div>
-      <div style={{ position: 'absolute', left: 16, right: 16, top: 'calc(env(safe-area-inset-top) + 80px)', display: 'flex', gap: 6, justifyContent: 'center' }}>
+      <div style={{ position: 'absolute', left: 16, right: 16, top: 'calc(var(--sat) + 80px)', display: 'flex', gap: 6, justifyContent: 'center' }}>
         {ANG.map((x) => (
           <button key={x.id} onClick={() => setAng(x.id)} style={{ height: 34, padding: '0 14px', borderRadius: 17, border: 0, fontSize: 12, fontWeight: 700, cursor: 'pointer', background: x.id === ang ? 'var(--lime)' : 'rgba(26,26,28,.9)', color: x.id === ang ? 'var(--bg)' : 'var(--text)' }}>{x.nome}</button>
         ))}
@@ -111,7 +111,7 @@ export default function AdicionarFoto() {
         </div>
       )}
 
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 28px calc(env(safe-area-inset-bottom) + 28px)', background: 'linear-gradient(to top, #0b0b0c 70%, rgba(11,11,12,0))' }} className="between">
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 28px calc(var(--sab) + 28px)', background: 'linear-gradient(to top, #0b0b0c 70%, rgba(11,11,12,0))' }} className="between">
         <button className="icon-btn" style={{ width: 52, height: 52, borderRadius: 14, border: '1px solid #3a3a3e' }} aria-label="Escolher da galeria" onClick={() => arquivo.current?.click()}><Icon name="image" size={22} /></button>
         <button onClick={capturar} aria-label="Tirar foto" style={{ width: 80, height: 80, borderRadius: '50%', border: '4px solid var(--lime)', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><span style={{ width: 62, height: 62, borderRadius: '50%', background: 'var(--lime)' }} /></button>
         <span style={{ width: 52 }} />

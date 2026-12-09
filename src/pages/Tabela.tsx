@@ -41,7 +41,7 @@ export default function Tabela() {
 
   return (
     <div className="screen flush">
-      <div className="dots" style={{ background: 'var(--lime)', color: 'var(--bg)', padding: 'calc(env(safe-area-inset-top) + 18px) 16px 18px', clipPath: 'polygon(0 0, 100% 0, 100% 82%, 90% 100%, 0 100%)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="dots" style={{ background: 'var(--lime)', color: 'var(--bg)', padding: 'calc(var(--sat) + 18px) 16px 18px', clipPath: 'polygon(0 0, 100% 0, 100% 82%, 90% 100%, 0 100%)', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="between">
           <button className="icon-btn" style={{ background: 'var(--bg)', color: 'var(--lime)' }} aria-label="Voltar" onClick={() => nav(`/grupo/${id}`)}><Icon name="arrowLeft" size={18} stroke={2.4} /></button>
           <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1 }}>{(g?.campeonato || g?.nome || '').toUpperCase()}</span>

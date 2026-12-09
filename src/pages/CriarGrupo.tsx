@@ -48,7 +48,7 @@ export default function CriarGrupo() {
 
   return (
     <div className="screen flush no-nav">
-      <div className="dots-lime between" style={{ background: 'var(--card-2)', padding: 'calc(env(safe-area-inset-top) + 18px) 16px 16px', alignItems: 'flex-end' }}>
+      <div className="dots-lime between" style={{ background: 'var(--card-2)', padding: 'calc(var(--sat) + 18px) 16px 16px', alignItems: 'flex-end' }}>
         <h1 className="display" style={{ fontSize: 44 }}>CRIAR<br /><span className="lime">GRUPO</span></h1>
         <button className="icon-btn ghost" style={{ alignSelf: 'flex-start' }} aria-label="Fechar" onClick={() => nav('/futebol')}><Icon name="close" size={16} stroke={2.4} /></button>
       </div>
